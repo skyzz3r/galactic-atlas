@@ -1,0 +1,509 @@
+{
+ "note": "Name-to-marker read off the plate by eye. Outranks width matching in assign.mjs.",
+ "entries": [
+  {
+   "cell": "M-20",
+   "marker": 1753,
+   "name": "Rystan",
+   "source": "agreed"
+  },
+  {
+   "cell": "M-20",
+   "marker": 1754,
+   "name": "Wadi Raffa",
+   "source": "agreed"
+  },
+  {
+   "cell": "M-20",
+   "marker": 1755,
+   "name": "Thelj",
+   "source": "agreed"
+  },
+  {
+   "cell": "M-20",
+   "marker": 1756,
+   "name": "Askaji",
+   "source": "agreed"
+  },
+  {
+   "cell": "M-20",
+   "marker": 1757,
+   "name": "Dubraib",
+   "source": "agreed"
+  },
+  {
+   "cell": "M-20",
+   "marker": 1758,
+   "name": "Paradise",
+   "source": "agreed"
+  },
+  {
+   "cell": "M-20",
+   "marker": 1759,
+   "name": "Kur Nebula",
+   "source": "agreed"
+  },
+  {
+   "cell": "M-20",
+   "marker": 1760,
+   "name": "Prandril",
+   "source": "agreed"
+  },
+  {
+   "cell": "M-20",
+   "marker": 1761,
+   "name": "Elrood",
+   "source": "agreed"
+  },
+  {
+   "cell": "M-20",
+   "marker": 1762,
+   "name": "Travnin",
+   "source": "agreed"
+  },
+  {
+   "cell": "M-20",
+   "marker": 1763,
+   "name": "Kenneria",
+   "source": "agreed"
+  },
+  {
+   "cell": "M-20",
+   "marker": 1764,
+   "name": "Minos Cluster",
+   "source": "agreed"
+  },
+  {
+   "cell": "M-20",
+   "marker": 1765,
+   "name": "Septra",
+   "source": "agreed"
+  },
+  {
+   "cell": "M-20",
+   "marker": 1766,
+   "name": "Karideph",
+   "source": "agreed"
+  },
+  {
+   "cell": "M-20",
+   "marker": 1767,
+   "name": "Hasskyn",
+   "source": "agreed"
+  },
+  {
+   "cell": "N-18",
+   "marker": 1562,
+   "name": "Aricho",
+   "source": "agreed"
+  },
+  {
+   "cell": "N-18",
+   "marker": 1563,
+   "name": "The Covert",
+   "source": "agreed"
+  },
+  {
+   "cell": "N-18",
+   "marker": 1564,
+   "name": "Pamarthe",
+   "source": "agreed"
+  },
+  {
+   "cell": "N-18",
+   "marker": 1565,
+   "name": "Omwat",
+   "source": "agreed"
+  },
+  {
+   "cell": "N-18",
+   "marker": 1566,
+   "name": "Blarrum",
+   "source": "agreed"
+  },
+  {
+   "cell": "N-18",
+   "marker": 1567,
+   "name": "Daxam IV",
+   "source": "agreed"
+  },
+  {
+   "cell": "N-18",
+   "marker": 1568,
+   "name": "Arli",
+   "source": "agreed"
+  },
+  {
+   "cell": "N-18",
+   "marker": 1569,
+   "name": "Kabal",
+   "source": "agreed"
+  },
+  {
+   "cell": "N-18",
+   "marker": 1570,
+   "name": "Rior",
+   "source": "agreed"
+  },
+  {
+   "cell": "N-18",
+   "marker": 1571,
+   "name": "Sag Kemper",
+   "source": "agreed"
+  },
+  {
+   "cell": "N-18",
+   "marker": 1573,
+   "name": "Gonda",
+   "source": "agreed"
+  },
+  {
+   "cell": "N-18",
+   "marker": 1575,
+   "name": "Sharlissia",
+   "source": "agreed"
+  },
+  {
+   "cell": "N-18",
+   "marker": 1576,
+   "name": "Paucris Major",
+   "source": "agreed"
+  },
+  {
+   "cell": "N-18",
+   "marker": 1578,
+   "name": "Boneworld",
+   "source": "agreed"
+  },
+  {
+   "cell": "N-19",
+   "marker": 1679,
+   "name": "Utapau",
+   "source": "agreed"
+  },
+  {
+   "cell": "N-19",
+   "marker": 1680,
+   "name": "Abtin",
+   "source": "agreed"
+  },
+  {
+   "cell": "N-19",
+   "marker": 1681,
+   "name": "Sevarcos",
+   "source": "agreed"
+  },
+  {
+   "cell": "N-19",
+   "marker": 1682,
+   "name": "L-Raang",
+   "source": "agreed"
+  },
+  {
+   "cell": "N-19",
+   "marker": 1683,
+   "name": "Stygmarn",
+   "source": "agreed"
+  },
+  {
+   "cell": "N-19",
+   "marker": 1684,
+   "name": "Zallo",
+   "source": "agreed"
+  },
+  {
+   "cell": "N-19",
+   "marker": 1685,
+   "name": "Ringlite",
+   "source": "agreed"
+  },
+  {
+   "cell": "N-19",
+   "marker": 1686,
+   "name": "Asternin",
+   "source": "agreed"
+  },
+  {
+   "cell": "N-19",
+   "marker": 1687,
+   "name": "Turrak",
+   "source": "agreed"
+  },
+  {
+   "cell": "N-19",
+   "marker": 1688,
+   "name": "Kirdo III",
+   "source": "agreed"
+  },
+  {
+   "cell": "N-19",
+   "marker": 1689,
+   "name": "Valo",
+   "source": "agreed"
+  },
+  {
+   "cell": "N-19",
+   "marker": 1690,
+   "name": "Monnoc",
+   "source": "agreed"
+  },
+  {
+   "cell": "N-19",
+   "marker": 1691,
+   "name": "Bartokan V",
+   "source": "agreed"
+  },
+  {
+   "cell": "K-19",
+   "marker": 1643,
+   "name": "Berrol's Donn",
+   "source": "agreed"
+  },
+  {
+   "cell": "K-19",
+   "marker": 1644,
+   "name": "Trenchenovu",
+   "source": "agreed"
+  },
+  {
+   "cell": "K-19",
+   "marker": 1645,
+   "name": "Tureen VII",
+   "source": "agreed"
+  },
+  {
+   "cell": "K-19",
+   "marker": 1646,
+   "name": "Ocktai",
+   "source": "agreed"
+  },
+  {
+   "cell": "K-19",
+   "marker": 1647,
+   "name": "Tharnaka",
+   "source": "agreed"
+  },
+  {
+   "cell": "K-19",
+   "marker": 1648,
+   "name": "Barroth",
+   "source": "agreed"
+  },
+  {
+   "cell": "K-19",
+   "marker": 1649,
+   "name": "Enthenium",
+   "source": "agreed"
+  },
+  {
+   "cell": "K-19",
+   "marker": 1651,
+   "name": "Banchii",
+   "source": "agreed"
+  },
+  {
+   "cell": "K-19",
+   "marker": 1652,
+   "name": "Actlyon",
+   "source": "agreed"
+  },
+  {
+   "cell": "K-19",
+   "marker": 1653,
+   "name": "Golatha Nebula",
+   "source": "agreed"
+  },
+  {
+   "cell": "K-19",
+   "marker": 1655,
+   "name": "Ruathi",
+   "source": "agreed"
+  },
+  {
+   "cell": "I-17",
+   "marker": 1366,
+   "name": "Federian",
+   "source": "agreed"
+  },
+  {
+   "cell": "I-17",
+   "marker": 1368,
+   "name": "Perlandia",
+   "source": "agreed"
+  },
+  {
+   "cell": "I-17",
+   "marker": 1369,
+   "name": "Chibbier",
+   "source": "agreed"
+  },
+  {
+   "cell": "I-17",
+   "marker": 1371,
+   "name": "Tenoo",
+   "source": "agreed"
+  },
+  {
+   "cell": "I-17",
+   "marker": 1372,
+   "name": "Rina Major",
+   "source": "agreed"
+  },
+  {
+   "cell": "I-17",
+   "marker": 1373,
+   "name": "Elphrona",
+   "source": "agreed"
+  },
+  {
+   "cell": "I-17",
+   "marker": 1374,
+   "name": "Vuundalla",
+   "source": "agreed"
+  },
+  {
+   "cell": "I-17",
+   "marker": 1375,
+   "name": "Urn-Aram",
+   "source": "agreed"
+  },
+  {
+   "cell": "I-17",
+   "marker": 1376,
+   "name": "Kilotowa",
+   "source": "agreed"
+  },
+  {
+   "cell": "I-17",
+   "marker": 1378,
+   "name": "Deppani",
+   "source": "agreed"
+  },
+  {
+   "cell": "I-17",
+   "marker": 1379,
+   "name": "Ryoone",
+   "source": "agreed"
+  },
+  {
+   "cell": "I-17",
+   "marker": 1380,
+   "name": "Lotho Minor",
+   "source": "agreed"
+  },
+  {
+   "cell": "I-17",
+   "marker": 1383,
+   "name": "Vassek",
+   "source": "agreed"
+  },
+  {
+   "cell": "P-18",
+   "marker": 1587,
+   "name": "Yar Togna",
+   "source": "agreed"
+  },
+  {
+   "cell": "P-18",
+   "marker": 1588,
+   "name": "Nixus",
+   "source": "agreed"
+  },
+  {
+   "cell": "P-18",
+   "marker": 1589,
+   "name": "Bajic",
+   "source": "agreed"
+  },
+  {
+   "cell": "P-18",
+   "marker": 1591,
+   "name": "Spice Terminus",
+   "source": "agreed"
+  },
+  {
+   "cell": "P-18",
+   "marker": 1592,
+   "name": "Vorlag",
+   "source": "agreed"
+  },
+  {
+   "cell": "P-18",
+   "marker": 1595,
+   "name": "Midani",
+   "source": "agreed"
+  },
+  {
+   "cell": "P-18",
+   "marker": 1596,
+   "name": "Octero IV",
+   "source": "agreed"
+  },
+  {
+   "cell": "P-18",
+   "marker": 1597,
+   "name": "Reuss",
+   "source": "agreed"
+  },
+  {
+   "cell": "P-18",
+   "marker": 1598,
+   "name": "Andasala",
+   "source": "agreed"
+  },
+  {
+   "cell": "P-18",
+   "marker": 1600,
+   "name": "Unox",
+   "source": "agreed"
+  },
+  {
+   "cell": "P-18",
+   "marker": 1601,
+   "name": "Moraysi",
+   "source": "agreed"
+  }
+ ],
+ "badges": [
+  {
+   "cell": "I-17",
+   "marker": 1381
+  },
+  {
+   "cell": "I-17",
+   "marker": 1382
+  },
+  {
+   "cell": "L-15",
+   "marker": 1208
+  },
+  {
+   "cell": "L-15",
+   "marker": 1210
+  },
+  {
+   "cell": "J-18",
+   "marker": 1505
+  },
+  {
+   "cell": "J-18",
+   "marker": 1507
+  },
+  {
+   "cell": "J-18",
+   "marker": 1508
+  },
+  {
+   "cell": "J-18",
+   "marker": 1510
+  },
+  {
+   "cell": "R-5",
+   "marker": 201
+  },
+  {
+   "cell": "J-16",
+   "marker": 1291
+  }
+ ]
+}

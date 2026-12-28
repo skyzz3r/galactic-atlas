@@ -1,0 +1,26 @@
+div.app 0,0,1360,765
+  canvas.stage 0,0,1360,765
+  div.overlay 0,0,1360,765
+    div.far-label -42,0,83,33
+      b. -42,0,83,18
+    div.far-label -40,0,79,33
+      b. -40,0,79,18
+    div.tag on 1309,101,42,12
+    div.tag on 1137,1,36,12
+  div.chrome 0,0,1360,765
+    svg.hud 0,0,1360,765
+      g. 13,13,560,739
+      g. 787,13,560,739
+      g.scale 26,230,24,275
+      g.scale 1307,124,27,1088
+      path.pin 1337,362,7,10
+    header.masthead 0,0,1360,86
+      div.where 60,30,519,44
+      button.mark 579,0,202,86
+      nav. 1200,30,100,44
+    div.track 360,692,640,58
+      span.frame arrow 360,692,640,58
+      div.run 380,732,580,9
+    footer.console 180,622,1000,127
+      div.ruler 180,640,1000,47
+      div.deck 180,669,1000,80

@@ -1,0 +1,150 @@
+593 Virkoi
+594 Maires
+595 Gwongdeen
+596 Nadiri
+597 #18
+598 Baroonda
+599 Argai Minor
+600 Pantolomin
+601 Ganthel
+602 Rhinnal
+603 Harkrova I
+604 Velusia
+605 Hok
+606 Brentaal
+607 Balamak
+608 Ankhural
+609 Bravais
+610 Chandrila
+611 Voon
+612 Enrivi
+613 Xa Fel
+614 Nepotis
+615 Boiyuh
+616 Kubindi
+617 Danvar
+618 Wor Tandell
+619 Iloh
+620 Desix
+621 Dandoran
+622 Luzalite
+623 Tepasi
+624 Lowick
+625 Onderon
+626 Alsakan
+627 Skako
+628 Cyborrea
+629 #21
+630 Kashyyyk
+631 Fillithar
+632 Caamas
+634 Nar Kanji
+635 Coruscant
+636 Vardos
+637 Ixtlar
+638 Sneeve
+639 Couronne
+640 Alderaan
+641 Telti
+642 Oba Diah
+643 Zavian Abyss
+644 Wukkar
+645 Kessel
+646 Kotab
+647 Rion
+648 Spira
+649 Salliche
+650 Aargau
+651 Durkteel
+652 Chalacta
+653 Ambria
+654 Formos
+655 Sleheyron
+656 Mandrine
+657 Umbara
+658 Cols
+659 Dutar
+660 Kattada
+661 Honoghr
+662 Cal-Seti
+663 Halais
+664 Endovar
+665 Nacon
+666 Randon
+667 Coachelle
+668 Eadu
+669 #3
+670 Merson
+671 Kesh
+672 Nimban
+673 Troithe
+674 New Apsolon
+675 #13
+676 #26
+677 Jedha
+678 Cerberon
+679 Reesaria
+680 Ballum
+681 Vulpter
+682 Keldooine
+683 Empress Teta
+684 Lespectus
+685 Fedalle
+686 Balmorra
+687 Ookbat
+688 N'Zoth
+689 Eyo-Dajuritz
+690 Kuat
+691 Substation Grimdock
+692 Deysum
+693 Ubrikkia
+694 Neimoidia
+695 Zeltros
+696 Red Hand Cluster
+697 Gloon (Gloova)
+698 Prakith
+699 Inamorata
+700 Bar'leth
+701 Valboraan
+702 Haidoral Prime
+703 Foundry
+704 Birren
+705 Tython
+706 Celegia
+707 Eyo-Dajuritz (Q-10)
+708 Kwenn
+709 Bastatha
+710 Gorse
+711 #40
+712 Hodi
+713 Sarapin
+714 Uogo'cor
+715 Commenor
+716 Humbarine
+717 Gatalenta
+718 Trellen
+719 Ruusan
+720 Da-Vlunn
+721 Typhonic Nebula
+722 Ordo Tera Spaceport
+723 Aduba
+724 Cona
+725 Setron
+726 Cosia
+727 Columus
+728 Saki
+729 Setar
+730 Tyne's Horky
+731 Narq
+732 Belasco
+733 #39
+734 Jarbanov
+735 Rendili
+736 Britaxis Minor
+@2568,1959.4,ring,7.25 Corulag
+@2921,2305.5,ring,10 Cato Neimoidia
+@3451.2,2005.9,ring,10 Trandosha
+@3430.4,1954.5,badge,14 #33
+@2496.5,2109.2,badge,14 #23
+@2307.1,2283.5,badge,14 #10
+@3905.5,2086.7,badge,14 #32

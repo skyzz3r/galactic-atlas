@@ -1,0 +1,118 @@
+737 Nar Haaska
+738 Manaan
+739 Bellassa
+740 Mirran
+741 Chrome Citadel
+742 Varl
+743 Aloxor
+744 Lanz Carpo
+745 Ojom
+746 Grange
+747 Toydaria
+748 #9
+749 Glavis Ringworld
+750 Varnak
+751 Byss
+753 Sev Tok
+754 Corellia
+755 Mimban
+756 Dybrin
+757 Daiyu
+758 Tholoth
+759 Nal Hutta|Nar Shaddaa
+760 C-Viner
+761 Nanth'ri
+762 Antar
+763 Exodeen
+764 Quellor
+765 Kalist VI
+766 Rinn
+767 Teth
+768 Ylesia
+769 Batuv
+770 Lonera
+771 Tinnel
+772 Attahox
+773 Sha Qarot|Fex
+774 Gyndine
+775 Sinta
+776 Rorak
+777 Kullgroon
+778 Oosalon
+779 Cusver
+780 Hindle
+781 Kerev Doi
+782 Constancia
+783 Ivera
+784 Petrusia
+785 Circumtore
+786 Suntilla
+787 Ailon
+788 Loronar
+789 Riileb
+790 Ubardia
+791 Balosar
+792 Angcord
+793 Tangenine
+794 Khomm
+795 Nixor
+796 Dotharian
+797 Byblos
+798 Hollastin
+799 Palliduva
+800 Korbori
+801 Daupherm
+802 Daalang
+803 Hosnian Prime
+804 Espirion
+805 Botor
+806 Dowut
+807 Queluhan Nebula
+808 Pansha
+809 Fetilia
+810 Abednedo
+811 Cyrillia
+812 Kitel Phard
+813 Cadovant
+814 Barab
+815 Ledalau
+816 Protobranch
+817 Iseno
+818 Bleuf
+819 Mardona III
+820 Plexis
+821 Jakku
+822 Pasaana
+823 Demiloch
+824 Denon
+825 Daluuj
+826 Deymasoll
+827 Cuyacan
+828 Abregado-rae
+829 Sepan
+830 Zardossa Stix
+831 Andara
+832 Ushruu
+833 Obumubo
+834 Cyrkon
+835 Omereth
+836 Erebus
+837 Dentaal
+838 Dubrava
+839 Lannik
+840 Hovun IV
+841 #16
+842 Nar Kaaga
+843 Pirros
+844 Barbadel
+845 Cabarria
+846 Noctu
+848 Spirana
+849 Ketz
+850 Bardotta
+851 Syvris
+852 Klynan
+853 Nantoon
+854 #19
+@2793.3,2429.2,ring,7.25 Duro
+@2805.5,2428.8,ring,7.25 Nubia

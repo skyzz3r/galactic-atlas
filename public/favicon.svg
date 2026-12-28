@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The A of ATLAS from logo.svg, its bar cut shorter to fill the square, in the badge's corners. -->
+  <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+    <stop stop-color="#ffe2a0"/><stop offset=".45" stop-color="#f5a80c"/><stop offset="1" stop-color="#c8730a"/>
+  </linearGradient>
+  <path d="M19 1.5H59A3.5 3.5 0 0 1 62.5 5V45A17.5 17.5 0 0 1 45 62.5H5A3.5 3.5 0 0 1 1.5 59V19A17.5 17.5 0 0 1 19 1.5Z" fill="#0b0b0c" stroke="url(#g)" stroke-width="3"/>
+  <path transform="translate(32.5 32) scale(.142) translate(-268.5 -431)" fill="url(#g)" fill-rule="evenodd" d="M95.7 364.7C95.7 369.9 100 374.2 105.2 374.2L192.6 374.2C197.4 374.2 200.8 378.9 199.3 383.4L141.6 558.7C139.6 564.9 144.2 571.2 150.6 571.2L226.4 571.2C230.5 571.2 234.2 568.6 235.4 564.6L248 526.1C249 523.2 251.6 521.3 254.7 521.3L322.8 521.3C325.8 521.3 328.5 523.3 329.5 526.1L342 564.6C343.2 568.5 346.9 571.2 351 571.2L431.1 571.2C437.6 571.2 442.1 564.9 440.1 558.7L354.7 297.5C353.5 293.6 349.8 291 345.7 291L105.2 291C100 291 95.7 295.3 95.7 300.5ZM318.1 456C318.9 458.3 317.2 460.6 314.8 460.6L264.3 460.6C261.9 460.6 260.3 458.3 261 456L287.4 375.3C288.2 373 291.4 373 292.2 375.3Z"/>
+</svg>

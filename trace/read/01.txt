@@ -1,0 +1,137 @@
+# id name — read off the plate by eye. "A|B" = one mark captioned with two names. "#n" = route badge. "x" = not a symbol.
+0 Birukay
+1 Belkadan
+2 Brendok
+3 Wrosdi
+4 Helska
+5 Plazir
+6 Gree
+7 Mortis Monolith
+8 Sernpidal
+9 Arbiflux
+10 Mytus
+11 Danzik
+12 Oru
+13 Plooma
+14 Birgis
+15 Agoliba-Ado|Agoliba-Ena
+16 Bastion
+17 Artiod Minor
+18 Zayron
+19 Lokud 7
+20 Ueda
+21 Pabu
+22 Trian
+23 Anthan 1
+24 Kellgar
+25 Farana
+26 Dubrillion
+28 Zeffo
+29 Ventooine
+30 Werma
+31 Cadomai Prime
+32 Salient
+33 #43
+34 Ruuria
+35 Bogano
+36 Bescane
+37 Aeos Prime
+38 Belladoon
+39 Lah'mu
+40 Basteel
+41 Maltha Obex
+42 Stic
+43 Bonadan
+44 Kamar
+45 Ferrix|Morlana One
+46 Jaresh
+47 Skara Nal
+48 Listehol
+49 Tiss'sharl
+50 Etti
+51 Japeal
+52 Jaemus
+53 Galaan
+54 Vernid
+55 Jelucan
+56 I'Vorcia Prime
+57 Sesid
+58 Cantonica
+59 Valfin
+60 Ktath'atn
+61 #28
+62 Urdur
+63 Telos
+64 Drez
+65 Chanceuxi
+66 Mirial
+67 Demesel
+69 Dantooine
+70 Gigor
+71 Bimmiel
+72 Irudiru
+73 Gravlex Med
+74 Pippip 3
+75 Basta Core
+76 Muunilinst
+78 Zygerria
+79 Atterra
+80 Guavian Drift
+81 Lorrd
+82 Korrus
+83 Anx Minor
+84 Kadavo
+85 Alpinn
+86 Thalassia
+87 Athiss
+88 Iliabath
+89 Seelos
+90 Thila
+91 Son-tuul
+92 Vaynai
+93 #8
+94 Argazda
+95 Ziost
+96 Malachor
+97 Entralla
+99 Ord Trasi
+100 Zhadalene
+101 Sídi
+102 Aq Vetina
+103 Tangrene
+104 Sh'ung-Tesk
+105 Drahgor III
+106 Troiken
+107 Aris
+108 Mygeeto
+109 Thule
+110 Ashas Ree
+111 Barton IV
+112 Ord Radama
+113 Almania
+114 Mirrin Prime
+115 Salissia
+116 Akuria
+117 Tal Pi
+118 Yaga Minor
+119 Thabeska
+120 Ashas Rine
+121 Pho Ph'eah
+122 Cholganna
+123 Ciutric
+124 Nightside
+125 Khofar
+126 Edusa
+127 Epo (Ansett)
+128 Aakaash
+130 Scipio
+131 Ord Biniir
+132 Moraband
+133 Horuz
+134 Quermia
+135 Serenno
+136 Toola
+137 Biitu
+138 Florrum
+139 Borosk
+140 Shaum Hii

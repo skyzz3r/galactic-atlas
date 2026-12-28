@@ -1,0 +1,17 @@
+node_modules/
+dist/
+raw-planets.json
+
+trace/tiles/
+trace/sheets/
+trace/index/*.png
+trace/cells/
+trace/routes/*.png
+
+scripts/blender/source/*.glb
+scripts/blender/source/*.stl
+
+# not code: finished videos, raw voice download, debug pictures of the superseded pipeline
+video/*.mp4
+Generated Audio*.wav
+archive/old-trace/**/*.png

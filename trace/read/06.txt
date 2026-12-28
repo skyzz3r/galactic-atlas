@@ -1,0 +1,139 @@
+855 Almagest, The
+856 Ketzali
+857 Skaradosh
+858 Kelada
+859 Giju
+860 Reena
+861 Munt Ontdal
+862 Li-Toran
+864 Crul
+865 Fondor
+866 Freerock
+867 Phu
+868 Devaron
+869 Rhommamool
+870 Ssori
+871 Dressel
+872 Kupoh
+873 Arami
+874 Quarzite
+875 Hynestia Prime
+876 Zeitooine
+877 Teyr
+878 #1
+879 Minfar
+880 Wecacoe
+881 Foless
+882 Torolis
+883 Affa
+884 Ghorman
+885 Trillia
+886 Atzerri
+887 Iktotch
+888 Moonus Mandel
+889 Chardaan
+890 Charra
+891 Tynna
+892 Allanteen
+893 Bestine IV
+894 Fennesa
+895 Vandor
+896 Galov
+897 Vetine
+898 Shola
+899 Chadawa
+900 Dragon Void
+901 Tarsunt
+902 Kooriva
+903 Aridus
+904 Polyneus
+905 Croce
+906 Shahkir
+907 Lorahns
+908 Netalych
+909 Kuliquo Belt
+910 Ephemera
+911 Bernilla
+912 Gamorr
+913 Bothawui
+914 Barnahof
+915 Gamor
+916 Guagenia
+917 Kiffex|Kiffu
+918 Pasher
+919 Dargulli
+920 Luminous Magnif.
+921 Thyferra
+922 Fedovoi End
+923 Risso
+924 Rtk111
+925 Cularin
+927 Milagro
+928 Nexus Ortai
+929 Vagadarr Prime
+930 Krant
+931 Tammuz-an
+932 Vendaxa
+933 Kothlis
+934 Oulanne
+935 Bacrana
+936 Mechis
+937 Dene Gois Cluster
+938 Genetia
+939 Patrolia
+940 Tah'Nuhna
+942 Baroli
+943 Mol'Leaj
+944 Xais
+945 Chuzalla
+946 Gansevor
+947 Novka
+948 Yag'Dhul
+949 Grast
+950 Kakra
+951 Fimster
+952 Arkax Station
+953 Kaddak
+955 Kudo
+956 Xala
+957 Noomis Riga
+958 Dandelo
+959 Monastery
+960 New Cov
+961 Manda
+962 Harrin
+963 Quarmendy
+964 Sergia
+965 Wroona
+966 Zenezia
+967 Kalarba
+968 Zaddja
+969 Charissia
+970 Derra
+971 Codia I
+972 Klytus V
+973 Hisseen
+974 Rishi
+975 Eroudac
+976 Arvina
+977 Ring of Kafrene
+978 Leritor
+979 Collus
+980 Druckenwell
+981 Ukio
+982 #2
+983 Stobar
+984 Quilken
+985 Delphidian Cluster
+986 Gannaria
+987 #6
+988 Persis IX
+989 Lahsbane
+990 Linasals
+991 Scarif
+992 Roona
+993 Neijaia
+994 Alvadorjia
+995 Megalox Beta
+@2925.6,2909.6,ring,7.25 Chaaktil
+@3944.7,3145.5,ring,10 Kamino

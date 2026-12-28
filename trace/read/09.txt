@@ -1,0 +1,132 @@
+283 Demir
+305 Sunrise
+341 Lioaoi
+350 Rapacc
+384 Exegol
+394 Maher
+398 Primea
+401 Bardram Scoft
+429 Stivic
+445 Colonial Station Camco
+454 Schesa
+467 Noris
+471 Sharb
+481 Solitair
+483 Naporar
+498 Thearterra
+503 Jamiron
+512 Kinoss
+513 Csilla
+516 Avidich
+521 Ool
+523 Cioral
+531 Shihon
+534 Celwis
+545 Sarvchi
+552 Copero
+557 Csaus
+565 Rhigar
+581 Yashuvhu
+583 Colonial Station Chaf
+752 Rakata Prime
+847 Ahch-To
+863 Zonoma Sekot
+926 Agaris
+941 Seeratter
+954 Vexos
+1052 Ovanis
+1073 Lwhekk
+1095 Bakura
+1098 Pipyyr
+1114 Cermau
+1383 Vrogas Vas
+1384 Valo
+1387 Andelm IV
+1388 Cerifisis
+1389 Bracront
+1390 Talor
+1391 Vixoseph
+1392 Daedus
+1394 Farj
+1395 Bantoo
+1396 Karazak
+1397 Norisyn
+1398 Yamradi
+1399 Saltear
+1400 Atalia
+1401 Chespea
+1403 Tarabba
+1404 Utapau
+1405 Monnoc
+1406 Skye
+1408 Askkto-Fen IV
+1412 Chortose
+1413 Lasan
+1414 Taroon
+1415 Stradtofen Cluster
+1417 Xirl
+1418 Elrood
+1419 Kur Nebula
+1420 Delemede
+1422 Iakar
+1425 Travnin
+1426 Cotellier
+1427 Hasskyn
+1433 Kenneria
+1434 Mephout
+1436 Bororn
+1437 Prandril
+1438 Lira San
+1440 Minos Cluster
+1442 Vestar
+1444 Chandar's Folly
+1445 Seoul
+1446 Karideph
+1448 Ingae
+1452 Anoth
+1455 Septra
+1458 Livno III
+1461 Kal'Shebbol
+1464 Red Nebula
+1465 Kinooine
+@1314,1712.5,ring,6.5 Ornfra
+@1244,1735,ring,6.5 Sposia
+@1315,1797.2,ring,6.5 Cormit
+@1077.2,1816,ring,6.5 Bogo Rai
+@1307.2,1902,ring,6.5 Klasse Ephemora
+549 Ossertion
+1402 Mustafar|Nur
+1407 Tharnaka
+1409 Thelj
+1410 Manpha
+1411 Rutan
+1416 Wadi Raffa
+1421 Jolynria
+1423 Dannamore
+1424 Nevarro
+1428 Paradise
+1429 Kondoraan
+1430 Saijo
+1431 Loreth
+1435 Askaji
+1439 Miekos
+1441 Zastiga
+1443 Polis Massa
+1447 Dubraib
+1449 Grava
+1450 Winsit
+1451 Rystan
+1453 Subterrel
+1454 Ibbe
+1456 Terminus
+1457 Trymant
+1459 Qualai
+1460 Delrakkin
+1462 Imynusoph
+1463 Falaston
+255 Pyrr
+633 Nettehi
+1385 Ocktai
+1386 Crushank Nebulae
+1393 Gorbah
+1432 Lupal

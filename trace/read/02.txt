@@ -1,0 +1,209 @@
+27 Lew'El
+68 Kalee
+77 Huk
+98 Valc
+129 Pkori
+141 Tevel
+142 Sason
+143 Moltok
+144 Generis
+145 Gallios
+146 Yuvern
+147 Refnu
+148 Karkaris
+149 Makem Te
+150 Raada
+151 Garqi
+152 Vandyne
+153 Asusto
+154 Bavana
+155 Huwaw
+156 Kaller
+157 Toprawa
+158 Kardoa
+159 Helikoprion
+160 Florn
+161 Aynaboni
+162 #15
+163 Sembla
+164 Horox
+165 Drongar
+166 Arcana
+167 Kolkur
+168 Derosha Six
+169 #7
+170 Rarlech
+171 Elom
+172 Agamar
+173 Axxila
+174 Skuhl
+175 Nez Peron
+176 #37
+177 Vinsoth
+178 Ketaris
+179 Raxus
+180 Didyma V
+181 Ajan Kloss
+182 Carlac
+183 #31
+184 Begamor
+185 Comra
+186 Tahlboor
+187 Stenos
+188 Junction
+189 Nirauan
+190 Ord Cestus
+191 Desevro
+192 Five Points System
+193 Crucival
+194 Yavin
+195 Varkana
+196 Mina-Rau
+197 Hissrich
+198 Celanon
+199 Hadros
+200 Tsevuka
+201 Magaveene
+202 Gallus
+203 Port Haven
+204 Abafar
+205 Otomok
+206 Frezno
+207 Aeten II
+208 Ardennia
+209 Pakuuni
+210 Arda
+211 Lianna
+212 Dreighton Nebula
+213 Felucia
+214 Vnex
+215 At Attin
+216 Merj
+217 Jaminere
+218 Aldhani
+219 Pressylla
+220 Killun 71
+221 Ord Cantrell
+222 Starport Borgo
+223 Jalindi
+224 Endoviara
+225 Adumar
+226 Phaeda
+227 Dathomir
+228 Spalex
+229 Cadinth
+230 Munto Codru
+231 Feleantor
+232 Cardovyte
+233 Panna
+234 Troglofa
+235 Galidraan
+236 Rhen Var
+237 Botajef
+238 Maridun
+239 Icindra
+240 Pandem Nai
+241 Recluse's Nebula
+242 Esfandia
+243 Mako-Ta
+244 Orinda
+245 Vorzyd
+246 Brigia
+247 Parnassos
+248 Jeosyn
+249 #11
+250 Veelo
+251 Corvus
+252 Niamos
+253 Uba
+254 Great Forveen Nebula
+256 Er'Kit
+257 Halmad
+258 Quell
+259 Spellhaus
+260 Columex
+261 Lola Sayu
+262 Mon Calamari
+263 G'Wenee
+264 Murkhana
+265 Raydonia
+266 Kronk
+267 Caluula
+268 Lucazec
+269 Takobo
+270 Bandomeer
+271 Keitum
+272 Bardelberan 7
+273 Great Zilk
+274 Stygeon Prime
+275 Ithor
+276 Ossus
+277 Namadii
+278 Phatrong
+279 Strokill Prime
+280 Dellalt
+281 Akiva
+282 Mohsenia
+284 #34
+285 Daro
+286 Phindar
+287 Taw Provode
+288 Belderone
+289 Urce
+290 Sran
+291 Lau
+292 Ansion
+293 Griq
+294 Nam Chorios
+295 Mykapo
+296 Iridonia
+297 Genassa
+298 The Red Twins
+299 Bal'Demnic
+300 Jiruus
+301 Nag Ubdur
+302 Hofsgut
+303 Yalbec Prime
+304 Ipsidon
+306 Taris
+307 Aralia
+308 Zanbar
+309 Port Lennax
+310 Wynkahthu
+311 Indu San
+312 Trogan
+313 Najra-Va
+314 Yeksom
+315 Sakreen
+316 Warlentta
+317 Ankus
+318 Atollon
+319 Frong
+320 Lothal
+321 Aleen
+322 Kenari
+323 Gromas
+324 Nora
+325 Hebekrr
+326 Otor's Hub
+327 Anaxes
+328 Nacronis
+329 Segra Milo
+330 Mandalore|Kalevala
+331 Tehar
+332 Abyss
+333 Epikonia
+334 Silla
+335 Null
+336 Anteevy
+337 Centares
+338 Jomark
+339 Numidian Prime
+340 Fornax
+343 Po'yin
+344 Dor Nameth
+345 Voxx Cluster
+@3912.4,1078.2,ring,10 Vanqor
+@4412.9,1457.3,ring,10 Garel
+@3608.4,1373.7,ring,7.25 Vjun
+@3160.2,1377.3,diamond,8 Achra Station

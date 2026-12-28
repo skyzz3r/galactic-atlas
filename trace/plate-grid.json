@@ -1,0 +1,17 @@
+{
+  "source": "star_wars___map_of_the_galaxy__cropped.jpg",
+  "W": 4835,
+  "H": 4549,
+  "firstColumn": "A",
+  "firstRow": 1,
+  "columns": 22,
+  "rows": 21,
+  "colFirst": 188.261,
+  "colCell": 207.3676,
+  "rowFirst": 160.111,
+  "rowCell": 207.3574,
+  "fitted": {
+    "columnLines": 23,
+    "rowLines": 22
+  }
+}

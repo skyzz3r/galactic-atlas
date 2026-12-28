@@ -1,0 +1,223 @@
+1165 Elphrona
+1167 Shimia
+1168 Trigalis
+1169 Tiferep
+1170 Malus
+1171 Omaka
+1172 Eiattu
+1173 Sarrassia
+1174 Dol'har Hyde
+1175 Sorgan
+1176 Darkknell
+1177 Oetchi
+1178 Rugosa
+1179 Orvax
+1180 Chroman
+1181 Vallt
+1182 Ryloth
+1183 Golrath
+1184 Socorro
+1185 Najan-Rovi
+1186 Ralchon
+1187 Arbra
+1188 Geptish
+1189 Tenoo
+1190 Melida/Daan
+1191 Ogem
+1192 Pastoria
+1193 Ab Dalis
+1194 Lorta
+1195 Gaulus
+1196 Mynos
+1197 Jiroch
+1198 Vassek
+1199 Miv'rah
+1200 Kolaador
+1201 D'Qar
+1202 Celsor 3
+1203 Azzameen Station
+1204 Vuundalla
+1205 Deppani
+1206 Tunguray
+1207 Sullust
+1208 Kirima
+1209 Oanne
+1210 Odona
+1211 Wrea
+1212 Gad
+1213 Grizal
+1214 Hazun
+1215 Ishbix
+1216 Suria
+1217 Ryoone
+1218 Orish
+1219 Lotho Minor
+1220 Felne
+1221 Urn-Aram
+1222 Phrill
+1223 Omwat
+1224 Smuggler's Run
+1225 Karfeddion
+1226 Thune
+1227 Tibrin
+1228 Parwa
+1229 Todouhar
+1230 Mugaar
+1231 #27
+1232 Naos
+1233 Shadda Nebula
+1234 Bajic
+1235 Pontus
+1236 Koda Station
+1237 Rex Strata
+1238 Port Yonder
+1239 Samovar
+1240 Yar Togna
+1241 Sharlissia
+1242 Belsavis
+1243 Uvena Prime
+1244 Lan Barell
+1245 Dom-Bradden
+1246 Bitmus Cloud
+1247 x
+1248 #20
+1249 Gonda
+1250 Unox
+1251 Blarrum
+1252 Galjaero
+1253 Eriadu
+1254 Sil Gohtta
+1255 Nefitifi
+1256 The Covert
+1257 Andasala
+1258 Idaflor
+1259 Pagodon
+1260 Gerrenthum
+1261 Morak
+1262 Daxam IV
+1263 Seswenna
+1264 Sauwecer
+1265 Lamaredd
+1266 Lutrillia
+1267 Urber
+1268 Ootoo Prime
+1269 Wazta
+1270 Talpiddi
+1271 Dolla
+1272 Reuss
+1273 Nothoiin
+1274 Tawl
+1275 Pipada
+1276 Velabri
+1277 Tollello
+1278 Boneworld
+1279 Kabal
+1280 Averam
+1281 Octero IV
+1282 Bespin
+1283 Vohai
+1284 Hintis
+1285 Drexel
+1286 Exu Prime
+1287 Safrifa
+1288 Anoat
+1289 Midani
+1290 Hoth
+1291 Arli
+1292 Paucris Major
+1293 Lipsec
+1294 Rilias
+1295 Wretch of Tayron
+1296 Pamarthe
+1297 Serolonis
+1298 Virgillia
+1299 Fobaris
+1300 Rior
+1301 Vorlag
+1302 Ta'Klah
+1303 Bith (Clak'dor)
+1304 Xagobah
+1305 Shuraden
+1306 H'nemthe
+1307 Kindosorn
+1308 Sag Kemper
+1309 Quence
+1310 Merokia
+1311 Triton
+1312 Isde Naha
+1313 Sump
+1314 Moraysi
+1315 Parlatal Station
+1316 #24
+1317 Spice Terminus
+1318 Nixus
+1319 Sunspot
+1320 Tiikae
+1321 Taul
+1322 Soola
+1323 Aricho
+1324 Echerta
+1325 Lafete
+1326 Zallo
+1327 Kundu Minor
+1328 Ena
+1329 Turrak
+1330 Enthenium
+1331 L-Raang
+1332 Eiram|E'ronoh
+1333 Ribento
+1334 Temerancé
+1335 Aubadas
+1336 Actlyon
+1337 Relik
+1338 Bartokan V
+1339 Rycep Asteroid Belt
+1340 Ruathi
+1341 Sluis Van
+1342 Guat'a
+1343 Malaga Cluster
+1344 Sevarcos
+1345 Berrol's Donn
+1346 Amloch
+1347 Gallimere
+1348 Suarbi
+1349 Thakwaa
+1350 Amaxine Space Station
+1351 Banchii
+1352 Orto
+1353 Trenchenovu
+1354 Pinara
+1355 Skynara
+1356 Ringlite
+1357 Koboh|Tanalorr
+1358 Abtin
+1359 Shumavar
+1360 Queyta
+1361 Pantora
+1362 Seatos
+1363 Hesperys Station
+1364 Allard
+1365 Sarumo
+1366 Kirdo III
+1367 Barroth
+1368 Svivren
+1369 Alzoc
+1370 Mulita
+1371 Atravis
+1372 Stygmarn
+1373 Havoc Outpost
+1374 Kerest
+1375 Tureen VII
+1376 Haileap
+1377 Golatha Nebula
+1378 Maryx Minor
+1379 Dagobah
+1380 Asternin
+1381 Bentora
+1382 Imena
+@1951.6,3941.4,ring,7.25 Dalna
+@2703.9,3864.7,diamond,14 Black Stall Station
+@3267.1,3936.1,ring,7.25 Chagar IX
+@3377.3,3697,ring,7.25 Vergesso
+@2125.1,3745.1,badge,14 #22
+@2248.4,3593.7,badge,14 #12

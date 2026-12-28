@@ -1,0 +1,88 @@
+# Every lane drawn on the plate, as the marks it runs through. "@x,y" = a bend or junction with no mark (plate px). "#n" = route badge.
+# Tab-free: names separated by " > ". First token: trunk (thick on the plate) or lane.
+trunk Bonadan > Salient > Cadomai Prime > Ruuria > Ferrix > Listehol > Jelucan > Telos > Mirrin Prime > Pho Ph'eah > Toprawa > Junction > Celanon > Botajef > Spellhaus > Bandomeer > @3090,1395 > Otor's Hub > Epikonia > Corsin > Mikkia > D'Assem > @2740,1595 > Bogden 3 > Hevurion > Paqualis > Drearia > Champala > Uviuy Exen > Coto-Xana > Brentaal > @2607,1968 > Skako > @2652,2030 > #3 > Fedalle > Trellen > Bellassa > Glavis Ringworld > @2885,2470 > Suntilla > Ubardia > Korbori > Cadovant > Mardona III > Denon > Chardaan > Risso > Baroli > @2953,3121 > Pax > Zeheth > Malastare > @2872,3575 > Darkknell > Orish > Todouhar > Eriadu > Averam > Black Stall Station > Kundu Minor > Malaga Cluster > Shumavar > Atravis > Rutan > @2411,4208 > Terminus > Imynusoph
+trunk Coruscant > Alsakan > Corulag > Chandrila > Brentaal > Rhinnal > Ganthel > Nadiri > Yabol Opa > Uveron > Shulstine > Castell > Raithal > Chazwa > Tirahnn > Taanab > #4 > Gizer > Lantillies > Roche > Shantipole > Lateron > Talcene > Ringo Vinda > Del Zennis > Abhean > The Wheel > Centares > Anaxes > Yeksom > Aralia > Columex > Lianna > Desevro > Makem Te > Quermia > Barton IV > Drahgor III
+trunk Coruscant > Ixtlar > Wukkar > Dutar > Bar'leth > Hodi > Corellia > Nubia > Tinnel > Loronar > Byblos > Abednedo > Iseno > Denon > Spirana > Rhommamool > #1 > Allanteen > Gamor > Milagro > Bacrana > New Cov > Druckenwell > Mon Gazza > Herdessa > Monta > Radnor > Hetzal Prime > Christophsis > Savareen > Arkanis > Omaka > Ryloth > Ab Dalis > Miv'rah > Wrea > Smuggler's Run > @4083,3741
+trunk Corellia > Duro > Hindle > Tangenine > @2766,2600 > Cabarria > Nantoon > Kelada > Foless > Bestine IV > Mechis > Yag'Dhul > Harrin > #2 > Roona > Cymoon 1 > Sibensko > Kinyen > Rekardia > Blutopia > Ivarujar > Bomis Koori > Kriselist > Kaal > Abelor > Geptish > Jiroch > Mugaar > Gerrenthum > Bespin > Hoth > Isde Naha > Berrol's Donn > Trenchenovu > Tureen VII > Ocktai > Tharnaka > Manpha > Kondoraan > Zastiga > Grava > Terminus > Falaston > @2330,4398
+trunk Abregado-rae > Dentaal > Giju > Ghorman > Thyferra > Yag'Dhul > Wroona > Vandelhelm > Woostri > Steergard > #5 > Vondarc > @2777,3537 > Najan-Rovi > Sullust > Parwa > Eriadu > Bith (Clak'dor) > Triton > Sluis Van > Seatos > Tarabba > Travnin > Kenneria > Minos Cluster > Septra > Kal'Shebbol
+lane Abregado-rae > Obumubo > Fondor > @2583,2912 > Thyferra
+lane Ring of Kafrene > @2231,3109 > @2285,3114 > @2338,3125 > #6 > Alvadorjia > @2630,3198 > @2779,3298 > Malastare
+lane Ring of Kafrene > @2137,3141 > @2099,3200 > @2125,3302 > #17
+lane Bandomeer > Halmad > G'Wenee > Takobo > @2850,1341 > Er'Kit > Starport Borgo > Pressylla > Begamor > Agamar > Ketaris > #7 > @2529,1144 > Kaller > Garqi > @2346,1088 > Borosk
+lane Garqi > Sason > @2344,1015 > Mygeeto > Aris > Ord Trasi > Anx Minor > Dantooine > Belladoon > Dubrillion > Agoliba-Ado > Oru > Arbiflux > Sernpidal > Danzik > Birgis > #43 > Japeal > Chanceuxi > Bimmiel > Atterra > Alpinn > Argazda > Zhadalene > Sh'ung-Tesk > Ciutric > Refnu > Vinsoth
+lane Ord Mantell > @2455,1390 > Orinda > Ardennia > Carlac > #15 > Borosk > Yaga Minor > Entralla > Muunilinst > Jaemus > Bescane > Anthan 1 > Bastion > @2199,629 > @2157,643
+lane Jaemus > #28 > Dantooine
+lane Muunilinst > Korrus > Ord Trasi
+lane Dubrillion > @2313,726 > Bescane
+lane Ord Mantell > Dor Nameth > Numidian Prime > Aleen > Wynkahthu > Genassa > Ithor > #11 > Aldhani > Tsevuka > Agamar > Huwaw > Shaum Hii > Gallios > Vinsoth > Axxila > Vandyne > Edusa > Thabeska > Tangrene
+lane Axxila > Ord Cestus > Mina-Rau > Celanon > Pandem Nai
+lane Vinsoth > @3118,1188 > @3163,1231 > Botajef > Raydonia > #34 > Phindar > Nag Ubdur > Yalbec Prime > Jiruus > @3555,1414 > Taw Provode > Vjun > Lucazec > Quell > Veelo > @3821,1306 > @3862,1318 > Columex > Belderone > Trogan > @3921,1455 > Sy Myrth > Tessen > Kazlin > Boonta
+lane Centares > Mileva > Madurs > Sy Myrth > Naraka > Jabiim > Taskeed > Sienar Test Facility 73 > Dennogra > Yarma > Marleyvane > Metagos > Oseon > #36 > @4279,1880 > Baroonda
+lane Boonta > @4108,1706 > Marleyvane > Qhulosk > @4165,1797 > Kegan > Alamass > Baroonda
+lane Kegan > Delacrix > @4118,1801 > @4070,1816 > Klatooine
+lane Boonta > @4050,1761 > Vaathkree > @4070,1816
+lane Boonta > @4074,1766 > Sriluur
+lane Boonta > Vespaara > Solarine > @3925,1756 > Bimmisaari > Charros IV > @3520,1880 > Togoria > Uyter > Nazzri > Rajtiri > Vena > Bravais > Onderon > Ambria > Merson > Zeltros > Birren > Gorse > Bastatha > Commenor
+lane Kintan > @4067,2013 > Sleheyron > @4048,2275 > Varl > Nal Hutta
+lane Randon > Chalacta > #32 > Sleheyron > Rion > Mandrine > Formos
+lane Kessel > @4180,2036 > #21 > @4210,1979 > @4263,2026 > Oba Diah
+lane Kessel > Baroonda > Kubindi > Oba Diah > Formos > Eadu > Aduba > @4378,2390 > Teth > Barab > @4303,2703 > Syvris > Arami > Galov > Gamorr > Chuzalla > Kaddak > Arvina > @4110,3150 > Molavar > Nurasenti > Cosmatanic Steppes > @3863,3300 > #41 > Tatooine
+lane Teth > Ylesia > Rorak > @3972,2494 > Nal Hutta > Da-Vlunn > @3887,2206 > Kwenn > Haidoral Prime > Valboraan > Ubrikkia > Ookbat > Randon
+lane Rorak > Circumtore > Dotharian > Hollastin > @4120,2620 > Cyrkon > Syvris
+lane Daalang > @3772,2612 > Circumtore > Nar Kaaga > Klynan > Kupoh > Bothawui
+lane Roon > Cosmatanic Steppes > Hyperkarn > Iskalon > @3721,3381 > @3713,3412 > @3664,3500 > Daivak > Odona > #27 > @3850,3632 > Ryloth
+lane Tatooine > Geonosis > @3830,3500 > Ryloth
+lane Tatooine > Kol Iben > Arkanis > Yerbana > @3662,3471 > Llanic
+lane Baraan-Fa > Sanrafsix > Kessar > Cyclor > @3175,3512 > Enarc > Tovash Tchii > Farstine > @3492,3514 > Llanic > Yuw > #25 > Mon Gazza > Ando > Forrn > Leritor > Hisseen > Quarmendy > Manda > Rishi > Ukio > Molavar
+lane @2870,3582 > Baraan-Fa
+lane Llanic > Vashka > Socorro > Hazun > Phrill > Andasala > Reuss > Octero IV > Midani > Vorlag > Nixus > Guat'a > Gallimere > Skynara
+lane Nixus > Quence
+lane Leritor > @3683,3082 > Nexus Ortai > @3611,2923 > @3616,2879 > Dressel > @3680,2746 > Lannik > Demiloch > Daalang > Nixor > Nanth'ri > Varnak > Grange > #39 > Typhonic Nebula > Uogo'cor > Eyo-Dajuritz (Q-10) > Deysum > Randon
+lane Nexus Ortai > Tah'Nuhna > Monastery > @3486,3103 > @3420,3103 > Druckenwell
+lane Nexus Ortai > @3735,2943 > Bothawui > Kothlis > Novka > Manda
+lane Lannik > Crul > Moonus Mandel > Bothawui
+lane Daalang > Fetilia > @3560,2700 > Munt Ontdal > Trillia > Charra > @3289,2868 > Aridus > Milagro > @3200,3057 > @3185,3128 > @3143,3196 > Kira
+lane Nanth'ri > @3512,2432 > Daiyu > Attahox > Batuv > @3313,2477 > Mimban > @3260,2486 > @3243,2514 > Kerev Doi > Gyndine > Lonera > Antar > Tholoth > Quellor > C-Viner > Exodeen
+lane Quellor > Mirran > Cato Neimoidia > Narq > Commenor > #13 > Halais > Kattada > Alderaan > Caamas > Tepasi > Ganthel
+lane Fedalle > Lespectus > Kuat > Neimoidia > #40 > @2920,2224
+lane Trellen > Gatalenta > Humbarine > Commenor
+lane Charros IV > #18 > Balamak > @3552,1987 > Kashyyyk > Trandosha > Couronne > Zavian Abyss > Umbara > Zeltros
+lane Lantillies > Cordota > Bracca > Uyter > #33 > Kashyyyk > @3522,2055 > Randon > Coachelle > New Apsolon > Substation Grimdock > Ordo Tera Spaceport > Belasco > Chrome Citadel > @3208,2368 > @3159,2445 > Gyndine
+lane Corsin > #42 > Dunnak > Ubduria > Obroa-Skai > Amfar > Contruum > Montross > Gizer
+lane Namadii > Ansion > Glee Anselm > Dorin > #29 > Bilbringi > Pheryon > Marquinn > Palanhi > Borleias > Pantolomin > @2433,1938 > Coruscant
+lane @2433,1933 > Velusia > Luzalite > Coruscant
+lane Ansion > @1990,1434 > Rago > @1928,1515 > @1933,1532 > @1921,1545 > @1899,1534 > Benath > @1883,1561 > @1909,1563 > @1918,1575 > @1908,1581 > @1880,1571 > @1876,1580 > @1887,1587 > @1864,1598 > Utegetu Nebula
+lane Ansion > Bardelberan 7 > Keitum
+lane Ord Mantell > Glee Anselm > @2035,1561 > @1998,1646 > @1851,1814 > @1749,1936 > Jedha > #9 > @1716,2474 > @1737,2511 > @1851,2586 > Jakku > @1886,2705 > @1891,2790 > @1894,2894 > @1887,2990 > @1874,3110 > @1860,3240 > @1851,3290 > Ponemah Terminal
+lane Dorin > Port Mackie > Vicondor > Vortex > Markez > Ord Mantell
+lane Vakkar > Palanhi > #38 > Caraad > Thrinittik > Mefti > Uviuy Exen
+lane Coruscant > @2415,2030 > Cal-Seti > #26 > N'Zoth
+lane Coruscant > Nacon > Empress Teta > Prakith > @2322,2235 > #10 > @2326,2360 > Byss > Kalist VI > Cusver > @2502,2527 > Khomm > Botor > Pansha > Abregado-rae
+lane Kitel Phard > Deymasoll > Zardossa Stix > #16 > Bardotta > @2450,2760 > Giju > #19 > @2712,2717 > Byblos
+lane Fondor > Teyr > Foless > Affa > Atzerri > Chardaan > Tynna > Allanteen
+lane Wroona > Stobar > @2767,3157 > @2837,3225 > @2937,3273 > Kira > #30 > Bromlarch > Kalinda > Inusagi > @3178,3449 > Naboo > @3175,3512
+lane Kira > Pormthulis > Pax > @2869,3357 > @2845,3400 > @2800,3432 > Vondarc
+lane Enarc > Tansyl 5 > #14 > Centori > @3275,3302 > Dilestri > Bannistar Station > Triffis > Kalarba > New Cov
+lane Farstine > Sterdic > Trigalis > Vallt > Pastoria > Suria > Vergesso > Bajic > Yar Togna > Idaflor > Vohai > Quence > Ribento > Chagar IX > Suarbi > Allard > Svivren
+lane Sanrafsix > Azzameen Station > Omwat > Blarrum > Daxam IV > Kabal > Rior > Sag Kemper > Zallo > L-Raang > Sevarcos > Ringlite > Kirdo III > Valo > Monnoc > Chortose > Delemede > Cotellier
+lane Kabal > Gonda > Sharlissia
+lane Kabal > Pamarthe > Triton
+lane Cerea > Yabrenito Cluster > Toledian > Kartoosh > Riflor > Beltire > @2160,3512 > Entropian Hive > Regis Kor > #12 > Lorta > @2214,3718 > Lutrillia
+lane Endor > #35 > @2160,3512 > @2260,3531 > @2448,3578 > Tiferep > @2648,3616 > Sullust
+lane Endor > @1779,3458
+lane Ponemah Terminal > @1806,3458 > @1787,3475
+lane Cermau > Endor
+lane Ponemah Terminal > @1876,3381 > Cerea > Chalcedon > Takodana > Travyx Prime > #17 > Chyron > Noe'ha'on > Haneli > Rekelos > Kinyen
+lane Ponemah Terminal > Necropolis > Karthon > Rattatak > Aludia > Batuu > @1683,3134 > @1680,3098 > Xala
+lane Batuu > @1614,3228 > @1608,3251 > @1607,3281 > @1608,3304 > Ovanis > Mokivj > @1633,3432 > Cermau > Pipyyr
+lane Koda Station > Ryoone > Lotho Minor > Thune > #22 > Nefitifi > Wazta > Lutrillia > Gerrenthum > Ootoo Prime > Tawl > Dolla > @2536,3771 > Urber > Sauwecer > Eriadu
+lane Anoat > @2436,3814 > Sauwecer > #20 > Sullust
+lane Kriselist > Onod > Cyphar > Tiferep > Chroman > Ogem > @2503,3661 > @2485,3680 > @2488,3700 > Karfeddion > Dolla
+lane Belsavis > @2564,3660 > @2583,3631 > @2642,3629 > Gad > @2734,3677 > Eriadu
+lane @2642,3629 > Eiattu > Taltos > Indupar > @2777,3537
+lane Lipsec > Virgillia > Shuraden > Sump > #24 > Merokia > Isde Naha > @2332,3854 > @2370,3897 > Enthenium > Actlyon > Ruathi > Rycep Asteroid Belt > Relik > Ena > @2636,3852 > Wretch of Tayron > Safrifa > Eriadu
+lane Sump > Lafete > Eiram > Dalna > Thakwaa > @1914,3965 > @1915,3974
+lane Bonadan > @3987,803 > Zygerria > Nightside > #37 > @3933,1222 > Lianna > @4001,1267 > Jaminere
+lane Quermia > Toola > Karkaris > Florn > #31 > Pakuuni > Killun 71 > Munto Codru > Mon Calamari
+lane @3987,803 > @4050,823 > #8 > @4222,1000 > @4214,1083 > @4148,1210 > Panna
+lane Listehol > Mirial > Pippip 3 > @3641,883 > Gigor > Basta Core > Zygerria

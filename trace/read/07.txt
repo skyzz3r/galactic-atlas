@@ -1,0 +1,172 @@
+996 Paqwepor
+997 Falleen
+998 Rothana
+999 Triffis
+1000 Molavar
+1001 Pam'ba
+1002 Carburo
+1003 Nakadia
+1004 Cymoon 1
+1005 Forrn
+1006 Rohm
+1007 Batuu
+1008 Nurasenti
+1009 Bannistar Station
+1010 Azum
+1011 Pacara
+1012 M'haeli
+1013 Narkina
+1014 Sibensko
+1015 Ylagia
+1016 Pzob
+1017 Boothi
+1018 Vandelhelm
+1019 Dilestri
+1020 Arvala-7
+1021 Beixander 9
+1022 Roon
+1023 Zav Alox
+1024 Kerkoidia
+1025 Crondre
+1026 Ando
+1027 Ord Pardron
+1028 Kinyen
+1029 Rekelos
+1030 Kira
+1031 Haneli
+1032 Kowak
+1033 Cosmatanic Steppes
+1034 Vulpinus Nebula
+1035 Lehanis
+1036 Aludia
+1037 Barabesh
+1038 #30
+1039 Kilstra
+1040 Bromlarch
+1041 Chardis
+1042 Stennaros
+1043 Pormthulis
+1044 Mon Gazza
+1045 Nkllon
+1046 Hyperkarn
+1047 Kalinda
+1048 Woostri
+1049 Pax
+1050 Rekardia
+1051 Noe'ha'on
+1053 Zolan
+1054 Karthon
+1055 #17
+1056 Castilon
+1057 Travyx Prime
+1058 Takodana
+1059 Chyron
+1060 Blutopia
+1061 Heva
+1062 Oshira
+1063 #25
+1064 Steergard
+1065 Iskalon
+1066 #41
+1067 Chalcedon
+1068 Urajab
+1069 Necropolis
+1070 Ro-Loo Triangle
+1071 Hypori
+1072 Bunduki
+1074 Herdessa
+1075 Yuw
+1076 Banfoden Prime
+1077 Centori
+1078 Rintonne
+1079 Ivarujar
+1080 Inusagi
+1081 Serelia
+1082 Hyborea
+1083 Monta
+1084 #5
+1085 Vint
+1086 Excarga
+1087 Qat Chrystac
+1088 Cerea
+1089 Zeheth
+1090 Firrerre
+1091 Radnor
+1092 Rodia
+1093 #14
+1094 Umgul
+1096 Parozha
+1097 Monsua Nebula
+1099 Elessia
+1100 Mrinzebon
+1101 Mesula
+1102 Ponemah Terminal
+1103 Hetzal Prime
+1104 Geonosis
+1105 Yabrenito Cluster
+1106 Tansyl 5
+1107 Wick 111
+1108 Malastare
+1109 Endor|Kef Bir
+1110 Christophsis
+1111 Toledian
+1112 Naratar
+1113 Bomis Koori
+1115 Polaar
+1116 Thorum
+1117 Vondarc
+1118 Savareen
+1119 Trenwyth
+1120 Llanic
+1121 Riflor
+1122 Kriselist
+1123 Siskeen
+1124 Var-Shaa
+1125 #35
+1126 Tovash Tchii
+1127 Naboo
+1128 Nelvaan
+1129 Arkanis
+1130 Beltire
+1131 Farstine
+1132 Enarc
+1133 Federian
+1134 Chibbier
+1135 Naalol
+1136 Onod
+1137 Haruun Kal
+1138 Kilotowa
+1139 Rina Major
+1140 Zhar
+1141 Lok
+1142 Teriona
+1143 Ikkrukk
+1144 Kaal
+1145 Indupar
+1146 Chenley Prime
+1147 Entropian Hive
+1148 Sterdic
+1149 Cyclor
+1150 Aaloth
+1151 Palagosal
+1152 Vashka
+1153 Kessar
+1154 Taltos
+1155 Perlandia
+1156 Kaliida Nebula
+1157 Dubrovia
+1158 Regis Kor
+1159 Sanrafsix
+1160 Abelor
+1161 Daivak
+1162 Cyphar
+1163 Baraan-Fa
+1164 Crait
+1166 Adelphi
+@1697.3,3294.9,ring,7.25 Rattatak
+@1619,3332.9,ring,7.25 Mokivj
+@1958.6,3408.8,square,8 Adinax Nebula
+@2021.8,3445.9,ring,7.25 Kartoosh
+@3788.4,3426.3,ring,10 Tatooine|Maldo Kreis
+@3781.4,3439,ring,10 Kol Iben
+@3700.2,3496.1,ring,10 Yerbana

@@ -1,0 +1,224 @@
+342 Krownest
+346 Theros Major
+347 Mileva
+348 Ord Mantell
+349 Concord Dawn
+351 Koke Frost
+352 Shu-Torun
+353 Rago
+354 Vixnix
+355 Caphexdis
+356 Daclavian 3
+357 Madurs
+358 Mapuzo
+359 Sy Myrth
+360 Wheel, The
+361 Kril'Dor
+362 Mooga
+363 Naraka
+364 Iego
+365 Wayland
+366 Archeon Nebula
+367 Ilum|Starkiller Base
+368 Baros
+369 Ivexia
+370 Abhean
+371 Glee Anselm
+372 Ploo
+373 Myrkr
+374 Corsin
+375 Garos
+376 Sereeda Waypoint
+377 Batonn
+378 Markez
+379 Dizon Fray
+380 Del Zennis
+381 Mikkia
+382 Olega
+383 Benath
+385 Synistahg
+386 D'Assem
+387 Toong'L
+388 Thustra|Isobe
+389 Daghee
+390 Jabiim
+391 Anzell
+392 Vortex
+393 Ringo Vinda
+395 Jekara
+396 Aquaris
+397 Jubilar
+399 Keteeria
+400 #42
+402 Vicondor
+403 Tessen
+404 Anzat
+405 The Redoubt
+406 Velmor
+407 Targonn
+408 Ledeve
+409 Port Mackie
+410 Taskeed
+411 Ibaar
+412 Dunnak
+413 Sienar Test Facility 73
+414 Dorin
+415 Talcene
+416 Jazbina
+417 Utegetu Nebula
+418 Kazlin
+419 Berzite
+420 Wobani
+421 Hartaga
+422 Calumdarian
+423 Shili
+424 Soika
+425 Nouane
+426 Ubduria
+427 Dennogra
+428 Alpheridies
+430 Karnac
+431 Dwartii
+432 Beauchen
+433 Kewwil
+434 Bogden 3
+435 Obroa-Skai
+436 #29
+437 Azure
+438 Yinchorr
+439 Metalorn
+440 Yarma
+441 Lateron
+442 Gand
+443 Riosa
+444 Gazian
+446 Katarr
+447 Eshan
+448 Amfar
+449 Gavriza
+450 Saleucami
+451 Orchis
+452 Waymancy
+453 Kijimi
+455 Bilbringi
+456 Marleyvane
+457 Lysatra
+458 Paqualis
+459 Tais Brabbo
+460 Thyrsus
+461 Pijal
+462 Datar
+463 Kizan
+464 Ingo
+465 Dhandu
+466 Malagarr
+468 Roxuli
+469 Shantipole
+470 Metagos
+472 Pheryon
+473 Ultaar
+474 Roche
+475 Boonta
+476 Milvayne
+477 Sarka
+478 Oseon
+479 Turco Prime
+480 Uaua
+482 Annoo
+484 Mindor
+485 Vespaara
+486 Filordis
+487 Dulathia
+488 Novor
+489 Toshara
+490 Tund
+491 Contruum
+492 Solarine
+493 Drearia
+494 Dinwa Prime
+495 Cartao
+496 Boxer Point Station
+497 Devshi
+499 Boosodia
+500 Starcave Nebula
+501 Champala
+502 Qhulosk
+504 Montross
+505 Rentaxius
+506 Marquinn
+507 Lantillies
+508 Af'El
+509 Berchest
+510 Renatasia
+511 Tirahnn
+514 Hylobi
+515 Gizer
+517 Gorobei
+518 Nithorni
+519 Taanab
+520 Sriluur
+522 Vaathkree
+524 Avedot
+525 Chazwa
+526 #4
+527 #36
+528 Caraad
+529 #38
+530 Reecee
+532 Mahranee
+533 Thrinittik
+535 Mefti
+536 Arkania
+537 Cordota
+538 Palanhi
+539 Klatooine
+540 Vodran
+541 Arvaka Prime
+542 Colla IV
+543 Uviuy Exen
+544 Throffdon
+546 Vakkar
+547 Kegan
+548 Vurdon Ka
+550 Kintan
+551 Ktil
+553 Delacrix
+554 Raithal
+555 Balagash
+556 Olkrastrus
+558 Bracca
+559 Imroosia
+560 Cyclorria
+561 Bimmisaari
+562 Castell
+563 Galagolos V
+564 Anadeen
+566 Shulstine
+567 Gotar
+568 Alnaria
+569 Coto-Xana
+570 Delrian
+571 Togoria
+572 Uyter
+573 Uveron
+574 Charros IV
+575 Nazzri
+576 Alamass
+577 Mrisst
+578 Yabol Opa
+579 Rajtiri
+580 Borleias
+582 Akrit'tar
+584 Sabata
+585 Belnar
+586 Carida
+587 Xibariz
+588 Bestoon
+589 Vena
+590 Espinar
+591 Boz Pity
+592 Hapes
+@2667.6,1676.5,ring,7.25 Hevurion
+@3216.1,1670,ring,7.25 Thisspias
+@3179.4,1761.8,ring,7.25 Pengalan
+@3125.5,1868,ring,7.25 Zinchori

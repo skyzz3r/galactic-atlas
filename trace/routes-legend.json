@@ -1,0 +1,485 @@
+{
+ "source": "legend, HYPERSPACE ROUTES block",
+ "note": "n is the number printed in the blue badge drawn on the plate. waypoints are the 'PRIMARY WAYPOINTS' names, in printed order. The legend also lists UNKNOWN ROUTES with no waypoints; those are recorded in unknown[] and cannot be drawn.",
+ "routes": [
+  {
+   "n": 1,
+   "name": "Corellian Run",
+   "main": true,
+   "waypoints": [
+    "Coruscant",
+    "Corellia",
+    "Abednedo",
+    "Gamor",
+    "Christophsis",
+    "Ryloth"
+   ]
+  },
+  {
+   "n": 2,
+   "name": "Corellian Trade Spine",
+   "main": true,
+   "waypoints": [
+    "Corellia",
+    "Duro",
+    "Bestine IV",
+    "Kriselist",
+    "Isde Naha",
+    "Terminus"
+   ]
+  },
+  {
+   "n": 3,
+   "name": "Hydian Way",
+   "main": true,
+   "waypoints": [
+    "Bonadan",
+    "Ferrix",
+    "Skako",
+    "Glavis",
+    "Malastare",
+    "Eriadu",
+    "Imynusoph"
+   ]
+  },
+  {
+   "n": 4,
+   "name": "Perlemian Trade Route",
+   "main": true,
+   "waypoints": [
+    "Coruscant",
+    "Yabol Opa",
+    "Anaxes",
+    "Ringo Vinda",
+    "Quermia",
+    "Barton IV"
+   ]
+  },
+  {
+   "n": 5,
+   "name": "Rimma Trade Route",
+   "main": true,
+   "waypoints": [
+    "Abregado-rae",
+    "Ghorman",
+    "Sullust",
+    "Eriadu",
+    "Kal'Shebbol"
+   ]
+  },
+  {
+   "n": 6,
+   "name": "Biox Detour",
+   "waypoints": [
+    "Malastare",
+    "Ring of Kafrene"
+   ]
+  },
+  {
+   "n": 7,
+   "name": "Braxant Run",
+   "waypoints": [
+    "Bandomeer",
+    "Halmad",
+    "Takobo",
+    "Agamar",
+    "Kaller",
+    "Garqi"
+   ]
+  },
+  {
+   "n": 8,
+   "name": "Bubble Wink",
+   "waypoints": [
+    "Panna",
+    "@3987,803"
+   ]
+  },
+  {
+   "n": 9,
+   "name": "Burke's Trailing",
+   "waypoints": [
+    "Ponemah Terminal",
+    "Jakku",
+    "Jedha",
+    "Ord Mantell"
+   ]
+  },
+  {
+   "n": 10,
+   "name": "Byss Run",
+   "waypoints": [
+    "Empress Teta",
+    "Byss"
+   ]
+  },
+  {
+   "n": 11,
+   "name": "Celanon Spur",
+   "waypoints": [
+    "Ord Mantell",
+    "Aleen",
+    "Celanon",
+    "Pandem Nai"
+   ]
+  },
+  {
+   "n": 12,
+   "name": "Cerean Reach",
+   "waypoints": [
+    "Cerea",
+    "Kartoosh",
+    "Lorta",
+    "Lutrillia"
+   ]
+  },
+  {
+   "n": 13,
+   "name": "Commenor Run",
+   "waypoints": [
+    "Commenor",
+    "Alderaan",
+    "Ganthel"
+   ]
+  },
+  {
+   "n": 14,
+   "name": "Enarc Run",
+   "waypoints": [
+    "Baraan-Fa",
+    "Enarc",
+    "Arkanis"
+   ]
+  },
+  {
+   "n": 15,
+   "name": "Entralla Route",
+   "waypoints": [
+    "Ord Mantell",
+    "Carclac",
+    "Borosk",
+    "Entralla",
+    "Muunilinst"
+   ]
+  },
+  {
+   "n": 16,
+   "name": "Giju Run",
+   "waypoints": [
+    "Giju",
+    "Bardotta",
+    "Kitel Phard"
+   ]
+  },
+  {
+   "n": 17,
+   "name": "Great Gran Run",
+   "waypoints": [
+    "Cerea",
+    "Takodana",
+    "Kinyen"
+   ]
+  },
+  {
+   "n": 18,
+   "name": "Great Kashyyyk Branch",
+   "waypoints": [
+    "Charros IV",
+    "Kashyyyk",
+    "Umbara",
+    "Zeltros"
+   ]
+  },
+  {
+   "n": 19,
+   "name": "Herglic Alley",
+   "waypoints": [
+    "Giju",
+    "Byblos"
+   ]
+  },
+  {
+   "n": 20,
+   "name": "Incisor Sidestep",
+   "waypoints": [
+    "Anoat",
+    "Sullust"
+   ]
+  },
+  {
+   "n": 21,
+   "name": "Kessel Run",
+   "waypoints": [
+    "Kessel",
+    "Oba Diah"
+   ]
+  },
+  {
+   "n": 22,
+   "name": "Koda Spur",
+   "waypoints": [
+    "Koda Station",
+    "Lotho Minor",
+    "Lutrillia"
+   ]
+  },
+  {
+   "n": 23,
+   "name": "Koros Trunk Line",
+   "waypoints": [
+    "Coruscant",
+    "Nacon",
+    "Empress Teta"
+   ]
+  },
+  {
+   "n": 24,
+   "name": "Lipsec Run",
+   "waypoints": [
+    "Lipsec",
+    "Sump",
+    "Actlyon",
+    "Eriadu"
+   ]
+  },
+  {
+   "n": 25,
+   "name": "Llanic Spice Run",
+   "waypoints": [
+    "Nixus",
+    "Socorro",
+    "Llanic",
+    "Mon Gazza"
+   ]
+  },
+  {
+   "n": 26,
+   "name": "Metellos Trade Route",
+   "waypoints": [
+    "Coruscant",
+    "N'Zoth"
+   ]
+  },
+  {
+   "n": 27,
+   "name": "Mumble's Turnaround",
+   "waypoints": [
+    "Roone",
+    "Ryloth",
+    "Tatooine"
+   ]
+  },
+  {
+   "n": 28,
+   "name": "Myto's Arrow",
+   "waypoints": [
+    "Dantooine",
+    "Jaemus"
+   ]
+  },
+  {
+   "n": 29,
+   "name": "Namadii Corridor",
+   "waypoints": [
+    "Coruscant",
+    "Pantolomin",
+    "Dorin",
+    "Ansion",
+    "Namadii"
+   ]
+  },
+  {
+   "n": 30,
+   "name": "Old Trade Federation Route",
+   "waypoints": [
+    "Naboo",
+    "Kira",
+    "Stobar",
+    "Wroona"
+   ]
+  },
+  {
+   "n": 31,
+   "name": "Overic Griplink",
+   "waypoints": [
+    "Mon Calamari",
+    "Killun 71",
+    "Quermia"
+   ]
+  },
+  {
+   "n": 32,
+   "name": "Pabol Sleheyron",
+   "waypoints": [
+    "Randon",
+    "Chalacta",
+    "Sleheyron",
+    "Formos"
+   ]
+  },
+  {
+   "n": 33,
+   "name": "Randon Run",
+   "waypoints": [
+    "Lantillies",
+    "Uyter",
+    "Kashyyyk",
+    "Randon"
+   ]
+  },
+  {
+   "n": 34,
+   "name": "Salin Corridor",
+   "waypoints": [
+    "Boonta",
+    "Sy Myrth",
+    "Columex",
+    "Quell",
+    "Raydonia",
+    "Vinsoth"
+   ]
+  },
+  {
+   "n": 35,
+   "name": "Sanctuary Pipeline",
+   "waypoints": [
+    "Endor",
+    "Sullust"
+   ]
+  },
+  {
+   "n": 36,
+   "name": "Sanity Skip",
+   "waypoints": [
+    "Kessel",
+    "Oseon"
+   ]
+  },
+  {
+   "n": 37,
+   "name": "Shaltin Tunnels",
+   "waypoints": [
+    "Bonadan",
+    "Zygerria",
+    "Lianna",
+    "Cadinth",
+    "Jaminere"
+   ]
+  },
+  {
+   "n": 38,
+   "name": "Shwuy Exchange",
+   "waypoints": [
+    "Uviuy Exen",
+    "Vakkar"
+   ]
+  },
+  {
+   "n": 39,
+   "name": "Trax Tube",
+   "waypoints": [
+    "Randon",
+    "Nanth'ri",
+    "Daalang"
+   ]
+  },
+  {
+   "n": 40,
+   "name": "Trellen Trade Route",
+   "waypoints": [
+    "Fedalle",
+    "Lespectus",
+    "Kuat",
+    "Neimoidia"
+   ]
+  },
+  {
+   "n": 41,
+   "name": "Triellus Trade Route",
+   "waypoints": [
+    "Enarc",
+    "Llanic",
+    "Arkanis",
+    "Teth",
+    "Eadu",
+    "Oba Diah",
+    "Centares"
+   ]
+  },
+  {
+   "n": 42,
+   "name": "Vaathkree Trade Corridor",
+   "waypoints": [
+    "Corsin",
+    "Ubduria",
+    "Montross",
+    "Gizer"
+   ]
+  },
+  {
+   "n": 43,
+   "name": "Veragi Trade Route",
+   "waypoints": [
+    "Ord Transi",
+    "Dantooine",
+    "Dubrillion",
+    "Sernpidal",
+    "Salin"
+   ]
+  }
+ ],
+ "aliases": {
+  "_note": "Waypoints the legend spells differently from the plate. Each is settled by the route's own numbered badge: the lane that carries the badge runs to the world named here.",
+  "Glavis": "Glavis Ringworld",
+  "Ord Transi": "Ord Trasi",
+  "Carclac": "Carlac",
+  "Roone": "Roon",
+  "Salin": "Vinsoth"
+ },
+ "unresolved": {
+  "Corporate Sector": "route 8 ends on an area, not a world; drawn to where its lane joins the Bonadan - Zygerria lane"
+ },
+ "unknown": [
+  "Altano Trade Route",
+  "Balmorra Run",
+  "Banchii's Main",
+  "Hyperspace Route",
+  "Burnsi Run",
+  "Castilon Alley",
+  "Cloak of the Sith",
+  "Cranan-Excarga",
+  "Hyperspace Route",
+  "Davezra Way",
+  "Death Wind Corridor",
+  "Durkteel Loop",
+  "Fentersohn Run",
+  "Gamor Run",
+  "Gannarian Run",
+  "Inverted Path",
+  "Ison Trade Corridor",
+  "Lutrillian Cross",
+  "Manda Merchant Run",
+  "Metellos-Ilum Hyperspace Route",
+  "Nexus Route",
+  "Nightroad",
+  "Outer Rim Trade Route",
+  "Pijal Hyperspace Corridor",
+  "Relgim Run",
+  "Roon Way",
+  "Sisar Run",
+  "Skangravi-Mestun",
+  "Regional Hyperlane",
+  "Spurs of Celanon",
+  "Stassia Alley",
+  "Talcene Transit",
+  "Terminus Hyperspace Route",
+  "Terrabe Bypass",
+  "The Crystal Passage",
+  "Tosste Spur",
+  "Zusi Hypertunnel",
+  "Atrian Merchants' Causeway",
+  "Carbonite Run",
+  "Pathway to Peridea",
+  "Spar Trade Route"
+ ]
+}
