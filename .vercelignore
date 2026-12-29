@@ -1,0 +1,10 @@
+# Only what the build needs goes to Vercel.
+/*
+!/src
+!/public
+!/index.html
+!/package.json
+!/package-lock.json
+!/tsconfig.json
+!/vite.config.ts
+!/vercel.json
