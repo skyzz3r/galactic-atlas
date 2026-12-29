@@ -2,13 +2,15 @@
  * What moves out there: ships on the lanes, cruisers on station, city traffic, a
  * shipyard ring, the wreckage of two worlds, and now and then something rarer.
  *
- * The Halberd, the yard and the creature are original designs, modelled and textured in
- * Blender by scripts/blender/*.py. The Venator, the Munificent and the ships on the lanes
- * are other people's work, credited in the Display panel and the README.
+ * The Halberd and the yard are original designs, modelled and textured in Blender by
+ * scripts/blender/*.py. The Venator, the Munificent and the ships on the lanes are other
+ * people's work, credited in the Display panel and the README. The purrgil have a skeleton
+ * and swim by their own animation.
  * Every model faces +X and is one unit long.
  */
 import * as THREE from 'three'
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { WRECKED } from '../data/network.ts'
 import type { Planet } from '../types.ts'
 import { models } from './assets.ts'
@@ -16,8 +18,8 @@ import { MIN_PX, NOISE } from './glsl.ts'
 import { seedOf } from './planets.ts'
 import { drawn, FLEET, HULLS, roster, type Hull } from './traffic.ts'
 
-type Model = { geo: THREE.BufferGeometry; mat: THREE.MeshStandardMaterial }
-const NAMES = [...HULLS, 'cruiser', 'yard', 'drifter', 'venator', 'munificent'] as const
+type Model = { geo: THREE.BufferGeometry; mat: THREE.MeshStandardMaterial; rig?: { root: THREE.Object3D; swim: THREE.AnimationClip } }
+const NAMES = [...HULLS, 'cruiser', 'yard', 'purrgil', 'venator', 'munificent'] as const
 type Name = (typeof NAMES)[number]
 /** Whose warships stand over a world. Everyone else, the Empire's garrisons and the Hutts among them, flies our own Halberd. */
 const HULL = { rep: 'venator', cis: 'munificent' } as const
@@ -143,7 +145,6 @@ export class Life {
   private wrecks: { p: Planet; o: THREE.InstancedMesh }[] = []
   private event: Event | null = null
   private wait = 24
-  private swim = { value: 0 }
 
   constructor() { this.group.add(this.flares.mesh) }
 
@@ -163,19 +164,21 @@ export class Life {
     }
     for (let now = pick(), next = pick(); now; now = next, next = pick()) { const { n, file } = now; try {
       let found: Model | undefined
-      ;(await models.parseAsync(await file, '')).scene.traverse((o) => {
+      const { scene, animations } = await models.parseAsync(await file, '')
+      scene.traverse((o) => {
         const m = o as THREE.Mesh
         if (!m.isMesh) return
         const mat = m.material as THREE.MeshStandardMaterial
         // The bake keeps lights at their true colour; their power is added here.
-        mat.emissiveIntensity = n === 'drifter' ? 5 : 4.5; mat.envMapIntensity = n === 'yard' ? 2.4 : 0.9; mat.vertexColors = false
+        mat.emissiveIntensity = 4.5; mat.envMapIntensity = n === 'yard' ? 2.4 : 0.9; mat.vertexColors = false
         if (mat.map) mat.map.anisotropy = 8
-        if (n === 'drifter') this.swimming(mat)
-        found = { geo: m.geometry, mat }
+        // Most bones only turn: tracks that stay put are not worth playing.
+        if ((m as THREE.SkinnedMesh).isSkinnedMesh) { m.frustumCulled = false; animations[0].tracks = animations[0].tracks.filter((t) => t.values.some((v, i) => Math.abs(v - t.values[i % t.getValueSize()]) > 1e-5)) }
+        found = { geo: m.geometry, mat, rig: animations[0] && { root: scene, swim: animations[0] } }
       })
-      const { geo, mat } = found as unknown as Model
-      await warm(n in FLEET || n === 'yard' ? new THREE.InstancedMesh(geo, mat, 1) : new THREE.Mesh(geo, mat))
-      this.models.set(n, { geo, mat })
+      const { geo, mat, rig } = found as unknown as Model
+      await warm(rig ? rig.root : n in FLEET || n === 'yard' ? new THREE.InstancedMesh(geo, mat, 1) : new THREE.Mesh(geo, mat))
+      this.models.set(n, { geo, mat, rig })
       this.stays.forEach((s) => s.dress())
     } catch (e) { console.warn(`${n} did not load`, e); this.failed.add(n); this.stays.forEach((s) => s.dress()) } }
   }
@@ -185,30 +188,14 @@ export class Life {
   /** The warship a side flies; the Halberd stands in for one that did not load. */
   private hull(side: Planet['side']): Name { const n = side ? HULL[side] : 'cruiser'; return this.failed.has(n) ? 'cruiser' : n }
 
-  /** The skirt ripples from nose to tail; the wake trails after it, later and wider. */
-  private swimming(mat: THREE.MeshStandardMaterial) {
-    mat.onBeforeCompile = (s) => {
-      s.uniforms.uSwim = this.swim
-      // Painted on in Blender: red is how far out on the skirt, green how far down the wake.
-      s.vertexShader = 'uniform float uSwim; attribute vec4 color; varying vec2 vS;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-        { float hem=color.r, tail=color.g; vS=color.rg;
-          float ph=uSwim*2.1+dot(vec3(modelMatrix[3].xyz),vec3(.3)); transformed.y+=hem*.030*sin(ph-transformed.x*15.)+hem*abs(transformed.z)*.16*sin(ph*.5);
-          transformed.y+=tail*.075*sin(ph*.8+transformed.x*9.); transformed.z+=tail*.060*sin(ph*.6+transformed.x*7.+1.); }`)
-      // Thin flesh, lit through from behind: cold at the edges, with a pulse that runs from nose to tail.
-      s.fragmentShader = 'uniform float uSwim; varying vec2 vS;\n' + s.fragmentShader
-        .replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.33))),diffuseColor.rgb,.45)*vec3(.62,.92,1.16);')
-        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        { float rim=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.), beat=.55+.45*sin(uSwim*1.5-vS.y*12.-vS.x*2.5); totalEmissiveRadiance+=vec3(.06,.42,.54)*(rim*.5+vS.x*.12*beat)+mix(vec3(.08,.40,.55),vec3(.42,.16,.52),vS.y)*vS.y*.24*beat; }`)
-    }
-  }
-
   /** One of each thing made on the spot at a world, for building its shader early. */
   sample() { return new THREE.Group().add(traffic(1, 0), wakes(1, BLUE), new THREE.Sprite(this.drive)) }
 
   private ship(n: Name, len: number) {
     const m = this.models.get(n)
     if (!m) return null
-    const o = new THREE.Mesh(m.geo, m.mat)
+    // Each of a pod has bones of its own, so no two move alike.
+    const o = m.rig ? new THREE.Group().add(clone(m.rig.root)) : new THREE.Mesh(m.geo, m.mat)
     o.scale.setScalar(len * (LENGTH[n] ?? 1)); o.frustumCulled = false
     for (const [x, y, z, w, h] of DRIVE[n] ?? []) { const g = new THREE.Sprite(this.drive); g.position.set(x, y, z); g.scale.set(w, h, 1); g.renderOrder = 23; o.add(g) }
     return o
@@ -298,11 +285,11 @@ export class Life {
   play(name: 'fleet' | 'battle' | 'pod', c: { cam: THREE.PerspectiveCamera; core: THREE.Vector3 }) {
     if (this.event) this.stop()
     const rep = this.hull('rep'), cis = this.hull('cis'), one = Math.random() < 0.5 ? rep : cis
-    if (!(name === 'pod' ? ['drifter' as const] : name === 'fleet' ? [one] : [rep, cis]).every((n) => this.models.has(n))) return
+    if (!(name === 'pod' ? ['purrgil' as const] : name === 'fleet' ? [one] : [rep, cis]).every((n) => this.models.has(n))) return
     const { cam } = c, F = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion), R = X.clone().applyQuaternion(cam.quaternion), U = UP.clone().applyQuaternion(cam.quaternion), dir = name === 'pod' || Math.random() < 0.5 ? 1 : -1
     const spot = (f: number, r: number, u: number) => cam.position.clone().addScaledVector(F, f).addScaledVector(R, r * dir).addScaledVector(U, u)
     const ships: THREE.Object3D[] = [], add = (o: THREE.Object3D | null) => { if (o) { ships.push(o); this.group.add(o) } return o! }
-    const end = () => ships.forEach((o) => { this.group.remove(o); if ((o as THREE.InstancedMesh).isInstancedMesh) { (o as THREE.InstancedMesh).geometry.dispose(); ((o as THREE.InstancedMesh).material as THREE.Material).dispose() } })
+    const end = () => ships.forEach((o) => { this.group.remove(o); o.traverse((b) => (b as THREE.SkinnedMesh).skeleton?.dispose()); if ((o as THREE.InstancedMesh).isInstancedMesh) { (o as THREE.InstancedMesh).geometry.dispose(); ((o as THREE.InstancedMesh).material as THREE.Material).dispose() } })
     if (name === 'fleet') {
       // Three warships of one side drop out of hyperspace, cross the window, and go.
       const A = spot(78, -44, 13), Z = spot(92, 52, 19), way = Z.clone().sub(A).normalize(), q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(way, new THREE.Vector3().crossVectors(new THREE.Vector3().crossVectors(way, U), way).normalize(), new THREE.Vector3().crossVectors(way, U).normalize()))
@@ -335,10 +322,14 @@ export class Life {
         bolts.instanceMatrix.needsUpdate = true
       } }
     } else {
-      // A pod of Veilbacks, riding the starlight up over the empty west of the map.
+      // A pod of purrgil, riding the starlight up over the empty west of the map.
       const path = new THREE.CatmullRomCurve3([spot(92, -84, -22), spot(82, -50, -3), spot(78, -29, 11), spot(84, -4, 23), spot(100, 34, 48)]), T = new THREE.Vector3(), M = new THREE.Matrix4(), S = new THREE.Vector3(), N = new THREE.Vector3()
-      const pod = Array.from({ length: 6 }, (_, i) => ({ o: add(this.ship('drifter', i ? 7 + 5 * Math.random() : 17)), off: i ? new THREE.Vector3((Math.random() - 0.5) * 16, (Math.random() - 0.5) * 12, (Math.random() - 0.5) * 16) : new THREE.Vector3(), lag: i * 0.020 }))
+      // Five round the leader, far enough apart that none swims through another.
+      const way = path.getTangentAt(0.5), over = new THREE.Vector3().crossVectors(F, way).normalize()
+      const pod = Array.from({ length: 6 }, (_, i) => { const len = i ? 7 + 5 * Math.random() : 17, o = add(this.ship('purrgil', len)), swim = new THREE.AnimationMixer(o); swim.clipAction(this.models.get('purrgil')!.rig!.swim).play(); return { o, swim, beat: (12 / len) ** 0.5, ph: i * 1.7, off: i ? F.clone().multiplyScalar(8.5 * Math.cos(i * 1.257)).addScaledVector(over, 8.5 * Math.sin(i * 1.257)).addScaledVector(way, (Math.random() - 0.5) * 12) : new THREE.Vector3(), lag: i * 0.020 } })
       this.event = { name, t: 0, len: 34, ships, end, frame: (s) => pod.forEach((d) => {
+        // The big ones beat slower.
+        d.swim.setTime(d.ph + s * d.beat)
         const u = clamp(s / 34 - d.lag, 0, 1)
         path.getPointAt(u, d.o.position); path.getTangentAt(u, T); d.o.position.add(d.off).addScaledVector(U, Math.sin(s * 0.5 + d.lag * 90) * 0.9)
         N.copy(U).addScaledVector(R, Math.sin(s * 0.33 + d.lag * 60) * 0.35).normalize(); S.crossVectors(T, N).normalize(); N.crossVectors(S, T); d.o.quaternion.setFromRotationMatrix(M.makeBasis(T, N, S))
@@ -351,7 +342,6 @@ export class Life {
     // Lit from the core and a little from above, like every world's surface.
     const p = focus ?? { x: 40, z: 60 }, L = new THREE.Vector3(c.core.x - p.x, 0, c.core.z - p.z).normalize().multiplyScalar(0.66).add(new THREE.Vector3(0, 0.7, 0)).normalize()
     this.sun.position.copy(L).multiplyScalar(50); this.sun.target.position.set(0, 0, 0)
-    this.swim.value = c.t
     for (const w of this.wrecks) { const u = (w.o.material as THREE.ShaderMaterial).uniforms, d = c.cam.position.distanceTo(w.o.position); w.o.visible = d < WRECK_AT; if (!w.o.visible) continue; u.uL.value.set(c.core.x - w.o.position.x, 0, c.core.z - w.o.position.z).normalize().multiplyScalar(0.66).add(UP.clone().multiplyScalar(0.7)).normalize(); u.uTime.value = c.t; w.o.scale.setScalar(Math.max(1, c.px * d * 9)); w.o.rotation.y = c.t * 0.004 }
     this.stays = this.stays.filter((s) => { const d = c.cam.position.distanceTo(s.hub), far = d > 26; if (s.gone && far) { this.strike(s.group); return false } s.group.visible = this.on && !far; if (s.group.visible) for (const f of s.steps) f(c); return true })
     if (this.event) { this.event.t += c.dt; if (this.event.t > this.event.len || !this.on || c.dist < 40) this.stop(); else this.event.frame(this.event.t, c) }

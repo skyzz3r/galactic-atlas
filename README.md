@@ -87,7 +87,7 @@ On slower machines the resolution drops by itself, and comes back if dropping it
 ## The space around it
 
 - **Sky** (`src/galaxy/sky.ts`): gas, dust and far galaxies, baked once into a cube map. Each region tints and thins it its own way (`MOODS`); the Unknown Regions have storms. The same file holds the two galaxies next door, the Rishi Maze and the far galaxy beyond Seatos, set well outside the grid, and the outer arms that run past it.
-- **Life** (`src/galaxy/life.ts`): five kinds of ship on the lanes, traffic and warships at the great worlds, a ring of yards round Kuat, rubble where Alderaan and Hosnian Prime were. On the whole map something passes every minute and a half to three: a fleet, a battle far off, a pod of creatures. To see one now, type `galaxy.event('fleet')`, `('battle')` or `('pod')` in the browser console. With reduced motion set, ships hold still and nothing passes.
+- **Life** (`src/galaxy/life.ts`): five kinds of ship on the lanes, traffic and warships at the great worlds, a ring of yards round Kuat, rubble where Alderaan and Hosnian Prime were. On the whole map something passes every minute and a half to three: a fleet, a battle far off, a pod of purrgil. To see one now, type `galaxy.event('fleet')`, `('battle')` or `('pod')` in the browser console. With reduced motion set, ships hold still and nothing passes.
 - **Bridge**: off until you switch it on in Display or with `V`. Two renders of the same set, lit by stars and by hyperspace, crossfaded as you jump. The view pushes through the glass when you dive.
 - **Light of the screens** (`src/ui/frame.tsx`, `Holo`): haze, fine rows and a spill of light off the outlines, from pictures made by `scripts/holo-images.mjs`. Everything rests once drawn, so the map can still idle.
 - **Arriving**: the left screen, the right one and the ways out are built in separate frames (`useLate` in `src/ui/Wings.tsx`). In one, they stopped the picture for 50 ms.
@@ -125,22 +125,25 @@ textures and are painted there first.
 
 Most of these licences ask for credit wherever the ships are shown, so keep the line at the foot of the Display panel.
 
-The other ships, the bridge and the creature are original designs made for this map, not copies of ones from
+The purrgil go through `purrgil.py`: 298,000 triangles become 30,000, the folds that costs are baked back in, and the
+skeleton and swim loop stay. Each swims from its own point in the loop, the big ones slower.
+
+The other ships and the bridge are original designs made for this map, not copies of ones from
 the films. They are built and textured by scripts in `scripts/blender`:
 
 | Script | Makes |
 |---|---|
 | `cruiser.py` | Halberd, the warship |
-| `drifter.py` | Veilback, the creature |
+| `purrgil.py` | The purrgil, from `scripts/blender/source/purrgil.blend` (not in git) |
 | `yard.py` | One bay of the shipyard ring |
 | `capital.py` | The Venator and the Munificent, from downloads in `scripts/blender/source` |
 | `traffic.py` | The five ships on the lanes, from downloads in the same folder |
 | `bridge.py` | The two bridge renders, turned into web images by `scripts/bridge-images.mjs` (which also draws the shelf's shadow) |
 | `logo.py` | The badge in metal, turned into web images by `scripts/logo-images.mjs`, which also makes the glow of its lights (see Logo) |
 
-`npm run models` rebuilds our own three models in headless Blender 4.5, or name one: `npm run models -- yard`. Then pack their
-shapes, a tenth of the size: `node scripts/pack.mjs cruiser yard drifter` (`stations` too, if it was rebuilt).
-The others need their downloads first, then `npm run models -- venator munificent cr90 hammerhead gr75 u55 nu`.
+`npm run models` rebuilds our own two models in headless Blender 4.5, or name one: `npm run models -- yard`. Then pack their
+shapes, a tenth of the size: `node scripts/pack.mjs cruiser yard` (`stations` too, if it was rebuilt).
+The others need their downloads first, then `npm run models -- venator munificent cr90 hammerhead gr75 u55 nu purrgil`.
 `bridge.py` is run from inside Blender.
 
 ## Re-running the pipeline

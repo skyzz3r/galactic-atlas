@@ -10,6 +10,7 @@ trace/routes/*.png
 
 scripts/blender/source/*.glb
 scripts/blender/source/*.stl
+scripts/blender/source/*.blend
 
 # not code: finished videos, raw voice download, debug pictures of the superseded pipeline
 video/*.mp4
