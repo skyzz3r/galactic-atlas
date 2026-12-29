@@ -16,3 +16,6 @@ scripts/blender/source/*.blend
 video/*.mp4
 Generated Audio*.wav
 archive/old-trace/**/*.png
+
+.vercel
+.env*.local

@@ -177,17 +177,16 @@ title's camera waits at its halfway point if the map is not whole by then. Ships
 
 ## Deployment
 
-Hosted on Vercel as the project `galactic-atlas`. It is public: Vercel's login is off
-(Project settings, Deployment Protection). Only the built `dist` is uploaded, never this folder:
+Hosted on Vercel as the project `galactic-atlas`. It is public: Vercel's login is off (Project settings, Deployment Protection).
+Vercel builds the site itself, from a commit that is on GitHub:
 
 ```bash
-npm run build && cd dist
-vercel link --yes --project galactic-atlas
-rm -f .env.local          # a token the line above leaves there
-vercel deploy --prod
+vercel link --yes --project galactic-atlas   # once
+rm -f .env.local                             # a token the line above leaves there
+git push && vercel deploy --prod
 ```
 
-Cache rules are in `public/vercel.json`. Still to settle, as the site is public: the title font's web licence (Fonts), the U-55 model (Ships) and the right to show the printed map (`plate.webp`).
+Build settings and cache rules are in `vercel.json`. Still to settle, as the site is public: the title font's web licence (Fonts), the U-55 model (Ships) and the right to show the printed map (`plate.webp`).
 
 ## Logo
 
