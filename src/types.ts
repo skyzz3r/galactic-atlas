@@ -13,7 +13,7 @@ export type Look = {
   src: 'canon' | 'lore' | 'inferred'
 }
 
-/** One world, as the plate prints it and as the editor may amend it. */
+/** One world, as the plate prints it. */
 export type Planet = {
   id: number
   name: string
@@ -28,8 +28,6 @@ export type Planet = {
   gy: number
   /** The printed region it lies in. */
   region: string
-  /** The region before any edit. */
-  rawRegion: string
   sector: string | null
   sun: string | null
   suns: number | null
@@ -46,8 +44,6 @@ export type Planet = {
   /** Relative to standard. */
   gravity: number | null
   image: string | null
-  /** Free text the user adds in the editor. */
-  note: string
   /** Inferred notability, drives point size and label priority. */
   n: number
   atlas: boolean
@@ -82,25 +78,3 @@ export type Lanes = {
 
 /** One printed border, as a closed ring of scene x/z pairs. */
 export type RegionShape = { name: string; ring: number[]; label: [number, number] }
-
-/** Every field the editor is allowed to write, and how to render its input. */
-export const EDITABLE = [
-  { key: 'name', label: 'Name', type: 'text' },
-  { key: 'region', label: 'Region', type: 'region' },
-  { key: 'sector', label: 'Sector', type: 'text' },
-  { key: 'grid', label: 'Grid', type: 'text' },
-  { key: 'x', label: 'Scene X', type: 'number' },
-  { key: 'z', label: 'Scene Z', type: 'number' },
-  { key: 'sun', label: 'Sun', type: 'text' },
-  { key: 'suns', label: 'Suns', type: 'number' },
-  { key: 'moons', label: 'Moons', type: 'number' },
-  { key: 'position', label: 'Orbital position', type: 'number' },
-  { key: 'distance', label: 'Distance from Core (ly)', type: 'number' },
-  { key: 'day', label: 'Day length (h)', type: 'number' },
-  { key: 'year', label: 'Year length (d)', type: 'number' },
-  { key: 'diameter', label: 'Diameter (km)', type: 'number' },
-  { key: 'gravity', label: 'Gravity (std)', type: 'number' },
-  { key: 'note', label: 'Notes', type: 'textarea' },
-] as const
-
-export type EditableKey = (typeof EDITABLE)[number]['key']

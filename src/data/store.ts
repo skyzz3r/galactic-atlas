@@ -73,3 +73,5 @@ export async function load<T>(key: string, parse: (raw: unknown) => T): Promise<
   }
   return undefined
 }
+
+export const drop = (key: string): Promise<void> => run<void>('readwrite', (s) => s.delete(key))

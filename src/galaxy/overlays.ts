@@ -1,6 +1,5 @@
 /**
- * What the map draws on the galaxy: grid, borders, region names, hyperlanes, and
- * the printed plate itself for checking them against.
+ * What the map draws on the galaxy: grid, borders, region names and hyperlanes.
  *
  * Everything lies in the galactic plane (y = 0) at the coordinates the plate prints
  * it, drawn as ribbons with a floor in screen pixels: a line from across the galaxy,
@@ -9,10 +8,10 @@
 import * as THREE from 'three'
 import type { Lanes, RegionShape } from '../types.ts'
 import { colorOf, shortName } from '../regions.ts'
-import { picture, send } from './assets.ts'
 import { MIN_PX } from './glsl.ts'
 
-export type Plate = { image: string; sizeX: number; sizeZ: number; offsetX: number; offsetZ: number; grid: { columns: number; rows: number; firstColumn: string; firstRow: number } }
+/** The printed map everything was traced from: its size in the scene, and its grid. */
+export type Plate = { sizeX: number; sizeZ: number; offsetX: number; offsetZ: number; grid: { columns: number; rows: number; firstColumn: string; firstRow: number } }
 export type GridMeta = {
   unit: number; cx: number; cy: number; firstColumn: string; firstRow: number
   /** Survey column index of the plate's first column: X=0 is C, so this is -2. */
@@ -33,23 +32,24 @@ export function cellAt(m: GridMeta, x: number, z: number): string | null {
 type Ribbon = { pts: number[]; color: string; width: number; px: number; gain: number; phase?: number; closed?: boolean; /** One-sided band of this width, for the glow inside a border. */ inset?: number; id?: number }
 
 const RIB_V = /* glsl */ `
-attribute vec4 iCol; attribute vec4 iDir, iW; ${MIN_PX}
+attribute vec4 iCol; attribute vec4 iDir, iW; uniform float uWide; ${MIN_PX}
 varying float vS, vA, vG, vId; varying vec3 vC;
 void main(){
   float dist=length((viewMatrix*vec4(position,1.)).xyz), pxw=pxAt(dist), s=iDir.w;
-  vec3 n=vec3(-iDir.z,0.,iDir.x), p=position+n*(iW.w>0.?max(s,0.)*iW.w:s*max(iW.x,iW.y*pxw));
+  vec3 n=vec3(-iDir.z,0.,iDir.x), p=position+n*(iW.w>0.?max(s,0.)*iW.w*uWide:s*max(iW.x,iW.y*pxw)*uWide);
   vS=s; vA=iDir.y; vG=iW.z*smoothstep(1.1,4.5,dist); vC=iCol.rgb; vId=iCol.a; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
 }`
 const RIB_F = /* glsl */ `
-uniform float uTime, uFlow, uOpacity, uReveal; uniform vec2 uHi; varying float vS, vA, vG, vId; varying vec3 vC;
+uniform float uTime, uFlow, uOpacity, uReveal, uFrom; uniform vec2 uHi; uniform vec4 uTint; varying float vS, vA, vG, vId; varying vec3 vC;
 void main(){
-  if(vA>uReveal) discard;
+  if(vA>uReveal||vA<uFrom) discard;
+  vec3 ink=mix(vC,uTint.rgb,uTint.a);
   #ifdef INSET
-    vec3 col=vC*pow(1.-clamp(vS,0.,1.),2.4)*.5;
+    vec3 col=ink*pow(1.-clamp(vS,0.,1.),2.4)*.5;
   #else
-    float x=abs(vS), core=smoothstep(.36,.10,x); vec3 col=vC*(core+exp(-x*x*7.)*.42*(1.-x))+vec3(.5)*vC*core;
+    float x=abs(vS), core=smoothstep(.36,.10,x); vec3 col=ink*(core+exp(-x*x*7.)*.42*(1.-x))+vec3(.5)*ink*core;
     // Ships in hyperspace: a bright head and a long tail.
-    if(uFlow>0.){ float f=fract(vA*.045-uTime*.16*uFlow), g=fract(vA*.0275+.37-uTime*.11*uFlow); col+=(vC+.35)*(pow(f,14.)+.7*pow(g,20.))*(core*2.3+exp(-x*x*9.)*.5); }
+    if(uFlow>0.){ float f=fract(vA*.045-uTime*.16*uFlow), g=fract(vA*.0275+.37-uTime*.11*uFlow); col+=(ink+.35)*(pow(f,14.)+.7*pow(g,20.))*(core*2.3+exp(-x*x*9.)*.5); }
   #endif
   // The end being drawn burns brighter than the line behind it.
   col*=1.+3.*exp(-(uReveal-vA)*.55);
@@ -59,7 +59,9 @@ void main(){
 /** Many polylines merged into one draw. */
 export class Ribbons {
   readonly mesh: THREE.Mesh
-  readonly u = { uPx: { value: 0.001 }, uTime: { value: 0 }, uFlow: { value: 0 }, uOpacity: { value: 1 }, uReveal: { value: 1e9 }, uHi: { value: new THREE.Vector2(-1, 0) } }
+  readonly u = { uPx: { value: 0.001 }, uTime: { value: 0 }, uFlow: { value: 0 }, uOpacity: { value: 1 }, uReveal: { value: 1e9 }, uFrom: { value: -1 }, uHi: { value: new THREE.Vector2(-1, 0) },
+    /** Width against what it was built with; and a colour over its own, by the last number. */
+    uWide: { value: 1 }, uTint: { value: new THREE.Vector4(1, 1, 1, 0) } }
   /** Length of the longest line, scene units. */
   length = 0
 
@@ -107,6 +109,9 @@ export const buildLanes = (l: Lanes, flow: number) =>
 /** One named route, lit up over the network. */
 export const buildRoute = (pts: number[], flow: number) => new Ribbons([{ pts, color: '#ffd21f', width: 0.2, px: 3.6, gain: 1.05 }], 8, flow * 1.6)
 
+/** A line of any colour along any points: the studio's paths. */
+export const buildPath = (pts: number[], flow: number) => new Ribbons([{ pts, color: '#ffffff', width: 0.2, px: 3.6, gain: 1.05 }], 9, flow)
+
 export function buildBorders(shapes: RegionShape[]) {
   const area = (p: number[]) => { let a = 0; for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) a += p[j] * p[i + 1] - p[i] * p[j + 1]; return a }
   const flip = (p: number[]) => { const o: number[] = []; for (let i = p.length - 2; i >= 0; i -= 2) o.push(p[i], p[i + 1]); return o }
@@ -126,6 +131,9 @@ export class Grid {
   readonly marks: { t: string; x: number; z: number }[] = []
   private cell = { value: new THREE.Vector2(-9, -9) }
   private fade = { value: 1 }
+  /** Device pixels to a rule's width, and a colour over its own. */
+  readonly fat = { value: 1 }
+  readonly tint = { value: new THREE.Vector4(1, 1, 1, 0) }
 
   /** The printed grid is exact; past its border the rules carry on for two squares and fade. */
   constructor(m: GridMeta) {
@@ -133,15 +141,15 @@ export class Grid {
     for (let c = 0; c < C; c++) for (const z of [z0 - 3.2, z0 + R * U + 3.2]) this.marks.push({ t: String.fromCharCode(65 + c), x: x0 + (c + 0.5) * U, z })
     for (let r = 0; r < R; r++) for (const x of [x0 - 3.6, x0 + C * U + 3.6]) this.marks.push({ t: String(r + m.firstRow), x, z: z0 + (r + 0.5) * U })
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry((C + 4) * U, (R + 4) * U).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
-      uniforms: { uFade: this.fade, uCell: this.cell, uDim: { value: new THREE.Vector2(C, R) } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+      uniforms: { uFade: this.fade, uFat: this.fat, uTint: this.tint, uCell: this.cell, uDim: { value: new THREE.Vector2(C, R) } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
       vertexShader: 'uniform vec2 uDim; varying vec2 g; void main(){ g=vec2(uv.x,1.-uv.y)*(uDim+4.)-2.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-      fragmentShader: /* glsl */ `uniform vec2 uCell, uDim; uniform float uFade; varying vec2 g;
+      fragmentShader: /* glsl */ `uniform vec2 uCell, uDim; uniform float uFade, uFat; uniform vec4 uTint; varying vec2 g;
         void main(){
-          vec2 w=fwidth(g), e=min(fract(g),1.-fract(g)), d=e/w, m=abs(min(g,uDim-g))/w, past=max(-g,g-uDim); float out1=max(past.x,past.y), on=1.-step(.03,out1);
+          vec2 w=fwidth(g)*uFat, e=min(fract(g),1.-fract(g)), d=e/w, m=abs(min(g,uDim-g))/w, past=max(-g,g-uDim); float out1=max(past.x,past.y), on=1.-step(.03,out1);
           float line=max(smoothstep(1.1,.2,d.x),smoothstep(1.1,.2,d.y)), edge=on*max(smoothstep(2.,.6,m.x),smoothstep(2.,.6,m.y));
           // Short bright ticks at every crossing, like a targeting scope's reticle.
           float tick=step(max(e.x,e.y),.045)*line, here=all(equal(floor(g),uCell))?1.:0.;
-          gl_FragColor=vec4(vec3(.42,.60,.80)*(line*.085+edge*.22+tick*.42)+vec3(1.,.80,.22)*here*(.018+.13*smoothstep(.06,.0,min(e.x,e.y))),1.); gl_FragColor.rgb*=uFade*(on+(1.-on)*.75*pow(clamp(1.-out1/1.9,0.,1.),1.6));
+          gl_FragColor=vec4(mix(vec3(.42,.60,.80),uTint.rgb,uTint.a)*(line*.085+edge*.22+tick*.42)+vec3(1.,.80,.22)*here*(.018+.13*smoothstep(.06,.0,min(e.x,e.y))),1.); gl_FragColor.rgb*=uFade*(on+(1.-on)*.75*pow(clamp(1.-out1/1.9,0.,1.),1.6));
         }`,
     }))
     this.mesh.position.set(x0 + (C * U) / 2, -0.02, z0 + (R * U) / 2)
@@ -218,37 +226,4 @@ export class RegionNames {
     this.mats.forEach((m, i) => { m.opacity = o * (this.of[i] === hi ? 1 + dim * 0.2 : 1 - dim * 0.85); m.visible = m.opacity > 0.01 })
   }
   dispose() { for (const c of this.group.children) (c as THREE.Mesh).geometry.dispose(); for (const m of this.mats) { m.map?.dispose(); m.dispose() } }
-}
-
-// -- the printed plate ----------------------------------------------------------------
-
-/** The source image, brought in and taken off with a wipe across the galaxy. */
-export function buildPlate(p: Plate, r: THREE.WebGLRenderer, turn: () => Promise<boolean>) {
-  const u = { map: { value: null as THREE.Texture | null }, uWipe: { value: 0 }, uOpacity: { value: 0.6 } }
-  const mat = new THREE.ShaderMaterial({
-    uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: 'uniform sampler2D map; uniform float uWipe, uOpacity; varying vec2 vUv; void main(){ float e=uWipe*1.12-.06, k=smoothstep(e+.05,e-.05,vUv.x), edge=exp(-pow((vUv.x-e)*46.,2.))*step(.001,uWipe)*step(uWipe,.999); gl_FragColor=vec4(texture2D(map,vUv).rgb+edge*vec3(.5,.7,1.),k*uOpacity); }',
-  })
-  const object = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), mat)
-  object.visible = false
-  object.scale.set(p.sizeX, 1, p.sizeZ)
-  object.position.set(p.offsetX, -0.04, p.offsetZ)
-  let asked = false
-  return {
-    object, u,
-    /** Its picture is in: the wipe waits for that. */
-    get ready() { return !!u.map.value },
-    /** 0 off, 1 fully across. The image is only fetched the first time someone asks. */
-    frame(k: number) {
-      u.uWipe.value = k
-      object.visible = k > 0.001 && !!u.map.value
-    },
-    load() {
-      if (asked) return
-      asked = true
-      picture(p.image, true).then(async ({ t }) => { t.anisotropy = 16; await send(r, t, turn); u.map.value = t }).catch((e) => { asked = false; console.warn('the source map did not load', e) })
-    },
-    dispose() { object.geometry.dispose(); u.map.value?.dispose(); mat.dispose() },
-  }
 }

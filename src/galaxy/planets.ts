@@ -41,20 +41,20 @@ export function placeAll(list: Planet[]) {
 /** Smallest a world may get on screen, px. */
 export const minPxOf = (p: Planet) => 1.7 + p.n * 2.9
 
-const PLAIN: Look = { t: 0, biome: 'barren', c: ['#8d8378', '#665d55', '#b5aa9c', '#4a4540'], a: '', p: [0, 0.04, 0, 0, 0, 0.6, 0, 0.7], src: 'inferred' }
+export const PLAIN: Look = { t: 0, biome: 'barren', c: ['#8d8378', '#665d55', '#b5aa9c', '#4a4540'], a: '', p: [0, 0.04, 0, 0, 0, 0.6, 0, 0.7], src: 'inferred' }
 
 const VERT = /* glsl */ `
 attribute vec4 iPos;   // xyz, radius
 attribute vec4 iA, iB, iC, iS, iAtm;  // rgb + type, seed, min px, visible, density
 attribute vec4 iP1, iP2;  // sea ice cloud city · lava crater ring rough
-uniform vec3 uCore; uniform vec4 uFocus, uFrom; uniform float uTime; uniform mat3 uView3; ${MIN_PX}
+uniform vec3 uCore; uniform vec4 uFocus, uFrom; uniform float uTime, uSize, uDots, uFine; uniform mat3 uView3; ${MIN_PX}
 varying vec3 vP;
 flat varying vec4 vC, vA, vB, vCc, vS, vAtm, vP1, vP2; flat varying vec3 vL; flat varying float vPxw;
 flat varying mat3 vTurn; flat varying vec3 vSun; flat varying vec4 vStorm; // view to the turning world, the sun as it sees it, its great storm and sea level
 vec3 axisOf(float s){ float a=fract(s*13.7)*6.283, t=mix(.08,.62,fract(s*5.13)); return normalize(vec3(sin(t)*cos(a),cos(t),sin(t)*sin(a))); }
 void main(){
   vec4 c=viewMatrix*vec4(iPos.xyz,1.);
-  float d=length(c.xyz), pxw=pxAt(d), R=max(iPos.w*(distance(iPos.xyz,uFocus.xyz)<.01?1.:distance(iPos.xyz,uFrom.xyz)<.01?mix(1.,.36,uFrom.w):mix(1.,.36,uFocus.w)), iC.w*pxw);
+  float d=length(c.xyz), pxw=pxAt(d), R=max(iPos.w*uSize*(distance(iPos.xyz,uFocus.xyz)<.01?1.:distance(iPos.xyz,uFrom.xyz)<.01?mix(1.,.36,uFrom.w):mix(1.,.36,uFocus.w)), iC.w*uDots*pxw);
   if(iS.w<.25||c.z>0.){ gl_Position=vec4(2.,2.,2.,1.); return; }
   #ifdef GLOW
     float grow=iP2.z>0. ? 2.55 : 1.45; float far=smoothstep(10.,3.,R/pxw); grow=max(grow, 1.+far*2.2);
@@ -65,7 +65,13 @@ void main(){
   float s=R*grow*d/sqrt(max(d*d-R*R*min(grow,1.1),1e-6));
   vec3 f=normalize(c.xyz), r=normalize(cross(f,vec3(0.,1.,0.))), u=cross(r,f);
   vP=c.xyz+(r*position.x+u*position.y)*s;
-  vC=vec4(c.xyz,R); vPxw=pxw; vA=iA; vB=iB; vCc=iC; vS=iS; vAtm=iAtm; vP1=iP1; vP2=iP2;
+  vC=vec4(c.xyz,R); vA=iA;
+  #ifdef GLOW
+    vPxw=pxw;
+  #else
+    vPxw=pxw/uFine;
+  #endif
+  vB=iB; vCc=iC; vS=iS; vAtm=iAtm; vP1=iP1; vP2=iP2;
   // Lit from the galactic core and a little from above, so the whole map shares one sun.
   vec3 k=uCore-iPos.xyz; k.y=0.; float j=fract(iB.w*7.31)*6.283;
   vL=normalize(normalize(k+vec3(1e-4,0.,0.))*.66+vec3(cos(j)*.16,.70,sin(j)*.16));
@@ -79,7 +85,7 @@ void main(){
 
 const COMMON = /* glsl */ `
 precision highp float;
-uniform float uTime, uDim; uniform mat3 uView3; uniform mat4 uProj;
+uniform float uTime, uDim, uAll; uniform mat3 uView3; uniform mat4 uProj;
 varying vec3 vP;
 flat varying vec4 vC, vA, vB, vCc, vS, vAtm, vP1, vP2; flat varying vec3 vL; flat varying float vPxw;
 ${NOISE}
@@ -170,7 +176,8 @@ void main(){
   // Set back means gone, not black: a dark disc on a bright galaxy is a hole.
   // The rim's last pixel is part air: it leaves the depth open, so the glow can fill its share.
   gl_FragDepth=cov<1.?1.:depthOf(hit);
-  if(vS.w<.75){ cov*=1.-uDim; if(cov<.02) discard; }
+  if(vS.w<.75) cov*=1.-uDim;
+  cov*=uAll; if(cov<.02) discard;
   gl_FragColor=vec4(c*cov,cov);
 }`
 
@@ -184,7 +191,7 @@ void main(){
   float ring=vP2.z; if(ring>.01&&rp>4.){ vec3 ax=transpose(uView3)*axisOf(vB.w); float dn=dot(rd,ax), t=dot(C,ax)/(abs(dn)<1e-4?1e-4:dn); vec3 q=rd*t-C; float r=length(q)/R, d=ringAt(r,vB.w)*ring*(t>b?open:1.);
     if(d>.003&&t>0.){ vec3 qw=uView3*q/R; float k=dot(qw,vL), s=length(qw-vL*k), shadow=k<0.?smoothstep(.94,1.04,s):1.;
       vec3 rc=mix(vA.rgb,vCc.rgb,.5+.5*sin(r*23.))*(.25+1.25*shadow); c=mix(c,rc,d*.9); a=d*.88; dep=depthOf(rd*t); } }
-  if(vS.w<.75) c*=mix(1.,.05,uDim);
+  float seen=vS.w<.75?mix(1.,.05,uDim)*uAll:uAll; c*=seen; a*=seen;
   if(max(max(c.r,c.g),max(c.b,a))<.002) discard;
   gl_FragColor=vec4(c,a); gl_FragDepth=dep;
 }`
@@ -194,7 +201,9 @@ type Rec = { pos: [number, number, number]; r: number; seed: number; minPx: numb
 /** An instanced batch of planets; the map uses one for the worlds and one for the selected world's moons. */
 export class PlanetBatch {
   readonly group = new THREE.Group()
-  readonly uniforms = { uTime: { value: 0 }, uPx: { value: 0.001 }, uCore: { value: new THREE.Vector3() }, uFocus: { value: new THREE.Vector4() }, uFrom: { value: new THREE.Vector4() }, uDim: { value: 0 }, uView3: { value: new THREE.Matrix3() }, uProj: { value: new THREE.Matrix4() } }
+  readonly uniforms = { uTime: { value: 0 }, uPx: { value: 0.001 }, uCore: { value: new THREE.Vector3() }, uFocus: { value: new THREE.Vector4() }, uFrom: { value: new THREE.Vector4() }, uDim: { value: 0 },
+    /** All worlds at once: how solid, how large, the least size on screen; and device pixels to a unit, for exports with finer detail than the page. */
+    uAll: { value: 1 }, uSize: { value: 1 }, uDots: { value: 1 }, uFine: { value: 1 }, uView3: { value: new THREE.Matrix3() }, uProj: { value: new THREE.Matrix4() } }
   private geo = new THREE.InstancedBufferGeometry()
   private mats: THREE.ShaderMaterial[]
   private at: Record<string, THREE.InstancedBufferAttribute> = {}
@@ -205,16 +214,7 @@ export class PlanetBatch {
     this.geo.setIndex([0, 1, 2, 0, 2, 3])
     this.geo.instanceCount = recs.length
     for (const k of ['iPos', 'iA', 'iB', 'iC', 'iS', 'iAtm', 'iP1', 'iP2']) this.geo.setAttribute(k, (this.at[k] = new THREE.InstancedBufferAttribute(new Float32Array(recs.length * 4), 4)))
-    const c = new THREE.Color()
-    recs.forEach((r, i) => {
-      // Colours go in linear: the shader lights them, the output pass encodes them.
-      const rgb = (hex: string, w: number): [number, number, number, number] => { c.set(hex || '#000000'); return [c.r, c.g, c.b, w] }
-      const { look: l } = r, dens = l.a ? (l.t === 1 ? 0.8 : 0.55 + 0.45 * Math.min(1, l.p[2] * 1.4)) : 0
-      this.at.iPos.setXYZW(i, ...r.pos, r.r)
-      this.at.iA.setXYZW(i, ...rgb(l.c[0], l.t)); this.at.iB.setXYZW(i, ...rgb(l.c[1], r.seed)); this.at.iC.setXYZW(i, ...rgb(l.c[2], r.minPx)); this.at.iS.setXYZW(i, ...rgb(l.c[3], 1))
-      this.at.iAtm.setXYZW(i, ...rgb(l.a, dens))
-      this.at.iP1.setXYZW(i, l.p[0], l.p[1], l.p[2], l.p[3]); this.at.iP2.setXYZW(i, l.p[4], l.p[5], l.p[6], l.p[7])
-    })
+    recs.forEach((r, i) => { this.at.iPos.setXYZW(i, ...r.pos, r.r); this.at.iB.setW(i, r.seed); this.at.iC.setW(i, r.minPx); this.at.iS.setW(i, 1); this.paint(i, r.look) })
     const make = (frag: string, o: THREE.ShaderMaterialParameters) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: COMMON + frag, uniforms: this.uniforms, ...o })
     // Premultiplied blend: air adds light (alpha 0) while a ring also hides what is behind it.
     this.mats = [
@@ -235,6 +235,16 @@ export class PlanetBatch {
 
   /** Hidden, lit, or set back (how far back is uDim, so it can fade). */
   show(i: number, on: boolean, back = false) { this.at.iS.setW(i, on ? (back ? 0.5 : 1) : 0); this.at.iS.needsUpdate = true }
+  /** How a world is painted. `air` overrides how thick its atmosphere is. */
+  paint(i: number, l: Look, air?: number) {
+    // Colours go in linear: the shader lights them, the output pass encodes them.
+    const c = new THREE.Color(), rgb = (k: string, hex: string) => { c.set(hex || '#000000'); this.at[k].setXYZ(i, c.r, c.g, c.b) }
+    rgb('iA', l.c[0]); rgb('iB', l.c[1]); rgb('iC', l.c[2]); rgb('iS', l.c[3]); rgb('iAtm', l.a)
+    this.at.iA.setW(i, l.t); this.at.iAtm.setW(i, air ?? (l.a ? (l.t === 1 ? 0.8 : 0.55 + 0.45 * Math.min(1, l.p[2] * 1.4)) : 0))
+    this.at.iP1.setXYZW(i, l.p[0], l.p[1], l.p[2], l.p[3]); this.at.iP2.setXYZW(i, l.p[4], l.p[5], l.p[6], l.p[7])
+    for (const k in this.at) this.at[k].needsUpdate = true
+  }
+  radius(i: number, r: number) { this.at.iPos.setW(i, r); this.at.iPos.needsUpdate = true }
   move(i: number, x: number, y: number, z: number) { this.at.iPos.setXYZ(i, x, y, z); this.at.iPos.needsUpdate = true }
   dispose() { this.geo.dispose(); this.mats.forEach((m) => m.dispose()) }
 }

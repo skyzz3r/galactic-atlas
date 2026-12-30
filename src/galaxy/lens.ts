@@ -8,6 +8,9 @@ import * as THREE from 'three'
  *   uTunnel  inside hyperspace, 0..1, opening from the middle
  *   uFlash   the burst at either end, 0..1
  *   uRush    edge blur while the camera dives
+ *
+ * With STUDIO defined it also grades: exposure to grain, a LUT, a hologram, a see-through or
+ * plain background. The map itself runs without any of that.
  */
 export const COVER = 0.72
 export const LENS = {
@@ -15,6 +18,9 @@ export const LENS = {
   vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
   fragmentShader: /* glsl */ `
     uniform sampler2D tDiffuse, tGlow; uniform float uGlow; uniform vec2 uGlowPx; uniform float uStreak, uLeap, uTunnel, uFlash, uRush, uTime, uAspect; uniform vec2 uEye; varying vec2 vUv;
+    #ifdef STUDIO
+      uniform highp sampler3D tLut; uniform float uExposure, uContrast, uFade, uSat, uTemp, uTint, uSplit, uLut, uWide, uAberr, uVig, uGrain, uSharp, uHolo, uLines, uGlitch, uCover, uBars, uClear, uBack, uPart; uniform vec3 uShadow, uLight, uHoloCol, uCoverCol, uBackCol; uniform vec2 uPix;
+    #endif
     float h1(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
     // Value noise that closes up on itself after per cells across, so it wraps round a tunnel.
     float vn(vec2 p,float per){ vec2 i=floor(p), f=fract(p), u=f*f*(3.-2.*f); float x0=mod(i.x,per), x1=mod(i.x+1.,per);
@@ -55,23 +61,85 @@ export const LENS = {
       }
       return c*smoothstep(.012,.06,r);
     }
+    #ifdef STUDIO
+      // Rows torn sideways, a few at a time, as a bad signal does.
+      vec2 torn(vec2 p){ float t=floor(uTime*18.), row=floor(p.y*42.), band=floor(p.y*7.+h1(vec2(t,3.))*7.); float k=step(1.-uGlitch*.55,h1(vec2(band,t)))*(h1(vec2(row,t))-.5)*.11*uGlitch+(h1(vec2(row,t+9.))-.5)*.006*uGlitch; return vec2(clamp(p.x+k,0.,1.),p.y); }
+      // The film curve and the screen's own, as three applies them to the map. Written out, for three leaves both off when it draws to anything but the screen.
+      vec3 developed(vec3 c){
+        c=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*(c*1.12/.6);
+        c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.4329510)+.238081); c=clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.);
+        return mix(pow(c,vec3(.41666))*1.055-vec3(.055),c*12.92,vec3(lessThanEqual(c,vec3(.0031308)))); }
+      float grey(vec3 c){ return dot(c,vec3(.2126,.7152,.0722)); }
+      vec3 grade(vec3 c){
+        c=uContrast>0.?mix(c,c*c*(3.-2.*c)*mix(vec3(1.),c*.4+.6,.5),uContrast*1.15):mix(c,c*.55+.16,-uContrast); c=mix(vec3(grey(c)),c,uSat); c=max(c,0.);
+        float g=clamp(grey(c),0.,1.); c=mix(c,c*mix(uShadow*1.6+.35,uLight*.75+.45,smoothstep(.05,.75,g))+uShadow*.045*(1.-g),uSplit);
+        c=mix(c,vec3(.055,.065,.085)+c*.90,uFade); c=clamp(c,0.,1.);
+        if(uLut>0.){ float n=float(textureSize(tLut,0).x); c=mix(c,texture(tLut,c*(n-1.)/n+.5/n).rgb,uLut); }
+        return c; }
+    #endif
     void main(){
-      vec2 d=vUv-uEye, q=vec2(d.x*uAspect,d.y); vec3 c=vec3(0.);
+      #ifdef STUDIO
+        #define T uv
+        vec2 uv=uGlitch>0.?torn(vUv):vUv; float A=1.;
+      #else
+        #define T vUv
+      #endif
+      vec2 d=T-uEye, q=vec2(d.x*uAspect,d.y); vec3 c=vec3(0.);
       float open=clamp(uTunnel*2.5-length(q)*1.25,0.,1.); open=open*open*(3.-2.*open);
       if(uStreak<${COVER}){
         if(uRush>.002){ float k=uRush*.16*smoothstep(.02,.55,dot(q,q)), w=0., j=h1(gl_FragCoord.xy*.017+fract(uTime)); /* dithered, or ten taps read as ten copies */ for(int i=0;i<10;i++){ float x=(float(i)+j)/10.; c+=texture2D(tDiffuse,uEye+d*(1.-x*k)).rgb*(1.-x*.6); w+=1.-x*.6; } c/=w; }
-        else { vec2 o=(vUv-.5)*dot(vUv-.5,vUv-.5)*.0032; c=vec3(texture2D(tDiffuse,vUv+o).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv-o).b); }
-        if(uGlow>0.){ vec2 g=uGlowPx*.75; c+=(texture2D(tGlow,vUv+g).rgb+texture2D(tGlow,vUv-g).rgb+texture2D(tGlow,vUv+vec2(g.x,-g.y)).rgb+texture2D(tGlow,vUv+vec2(-g.x,g.y)).rgb)*.25*uGlow; }
-        #ifdef TONE_MAPPING
-          c=toneMapping(c);
+        else {
+          vec2 o=(T-.5)*dot(T-.5,T-.5)*.0032;
+          #ifdef STUDIO
+            o=o*uAberr+vec2(uGlitch*.004*step(.8,h1(vec2(floor(uTime*18.),7.))),0.);
+          #endif
+          vec4 mid=texture2D(tDiffuse,T); c=vec3(texture2D(tDiffuse,T+o).r,mid.g,texture2D(tDiffuse,T-o).b);
+          #ifdef STUDIO
+            if(uSharp>0.) c=max(c+(c*4.-texture2D(tDiffuse,T+vec2(uPix.x,0.)).rgb-texture2D(tDiffuse,T-vec2(uPix.x,0.)).rgb-texture2D(tDiffuse,T+vec2(0.,uPix.y)).rgb-texture2D(tDiffuse,T-vec2(0.,uPix.y)).rgb)*uSharp*.45,0.);
+          #endif
+        }
+        #ifdef STUDIO
+          if(uClear>0.) A=texture2D(tDiffuse,T).a;
         #endif
-        c=linearToOutputTexel(vec4(c,1.)).rgb;
+        if(uGlow>0.){ vec2 g=uGlowPx*.75; c+=(texture2D(tGlow,T+g).rgb+texture2D(tGlow,T-g).rgb+texture2D(tGlow,T+vec2(g.x,-g.y)).rgb+texture2D(tGlow,T+vec2(-g.x,g.y)).rgb)*.25*uGlow; }
+        #ifdef STUDIO
+          // Light smeared sideways by the glass, as anamorphic lenses do; only what is really bright.
+          if(uWide>0.){ vec3 w=vec3(0.); float j=h1(gl_FragCoord.xy*.013)-.5; for(int i=-9;i<=9;i++){ float x=(float(i)+j)/9.; vec3 s=texture2D(tGlow,T+vec2(x*abs(x)*.34,0.)).rgb; w+=s*s/(s+1.4)*exp(-x*x*2.2); } c+=w*vec3(.35,.62,1.)*uWide*.12; }
+          c*=uExposure*vec3(1.+.34*uTemp+.08*uTint,1.+.03*uTemp-.16*uTint,1.-.36*uTemp+.12*uTint);
+        #endif
+        #ifdef STUDIO
+          c=developed(c);
+          if(uHolo>0.){ float g=pow(clamp(grey(c)*1.25+.02,0.,1.),.82), row=.5+.5*sin(vUv.y/uPix.y*1.2566), roll=smoothstep(.0,.5,fract(vUv.y*.7-uTime*.11))*smoothstep(1.,.5,fract(vUv.y*.7-uTime*.11));
+            vec3 h=(uHoloCol*g*1.35+vec3(pow(g,4.))*.55)*(1.-uLines*.5*row)*(.90+.10*sin(uTime*37.)*sin(uTime*11.3))+uHoloCol*(.018+.03*roll)*(uClear>0.?0.:1.); c=mix(c,h,uHolo); }
+          c=grade(c);
+        #else
+          #ifdef TONE_MAPPING
+            c=toneMapping(c);
+          #endif
+          c=linearToOutputTexel(vec4(c,1.)).rgb;
+        #endif
       }
       if(uStreak>.002&&open<.999){ vec3 back, l=starlines(q,uStreak,back); c=mix(c,back,smoothstep(.10,${COVER},uStreak))+l*smoothstep(0.,.25,uStreak); }
       if(open>.001) c=mix(c,tunnel(q),open);
-      vec2 v=vUv-.5; c*=1.-smoothstep(.16,.62,dot(v,v)*1.55)*mix(.55,.2,open);
-      c=mix(c,vec3(.86,.94,1.),uFlash*(.28+.72*exp(-dot(q,q)*3.5)));
-      c+=(h1(vUv*vec2(1613.,971.)+fract(uTime)*7.)-.5)*.016;
-      gl_FragColor=vec4(c,1.);
+      vec2 v=vUv-.5; float dark=smoothstep(.16,.62,dot(v,v)*1.55)*mix(.55,.2,open);
+      #ifdef STUDIO
+        c*=max(0.,1.-dark*uVig*(uClear>0.?0.:1.));
+        c=mix(c,vec3(.86,.94,1.),uFlash*(.28+.72*exp(-dot(q,q)*3.5))); float jumping=max(max(smoothstep(.10,${COVER},uStreak),open),uFlash);
+        if(uClear>0.) A=clamp(max(max(A,jumping),max(c.r,max(c.g,c.b))),0.,1.);
+        c=clamp(c,0.,1.); c=mix(c,uCoverCol,uCover); A=mix(A,1.,uCover);
+        // Bars down to 2.39 to 1.
+        if(uBars>0.){ float shut=(1.-min(1.,uAspect/2.39))*.5*uBars, y=min(vUv.y,1.-vUv.y); if(y<shut){ c=vec3(0.); A=1.; } }
+        // Seen in the studio: the plain colour behind, or squares where the export will be see-through.
+        if(uBack>0.){ vec2 sq=floor(vUv/uPix/14.); vec3 b=uBack>1.5?vec3(mod(sq.x+sq.y,2.)<1.?.13:.19):uBackCol; c+=b*(1.-A); A=1.; }
+        // One of several moments that make up a frame: they are added up as light, not as code values.
+        if(uPart>0.){ gl_FragColor=vec4(pow(c,vec3(2.2)),A)*uPart; return; }
+        c+=(h1(vUv*vec2(1613.,971.)+fract(uTime)*7.)-.5)*.016*uGrain;
+        gl_FragColor=vec4(c,A);
+      #else
+        c*=1.-dark;
+        c=mix(c,vec3(.86,.94,1.),uFlash*(.28+.72*exp(-dot(q,q)*3.5)));
+        c+=(h1(vUv*vec2(1613.,971.)+fract(uTime)*7.)-.5)*.016;
+        gl_FragColor=vec4(c,1.);
+      #endif
     }`,
 }

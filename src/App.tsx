@@ -1,14 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Lanes, Planet, RegionShape } from './types.ts'
 import { REGION_ORDER, shortName } from './regions.ts'
 import type { Galaxy, Layers } from './galaxy/scene.ts'
 import type { GridMeta } from './galaxy/overlays.ts'
-import { editCount, hydrateEdits, merged, onEditsChange, revision } from './data/edits.ts'
 import { addresses, exitsOf, slug, slugOf, type Exit } from './data/network.ts'
 import Console, { LAYERS } from './ui/Console.tsx'
 import Wings, { figure } from './ui/Wings.tsx'
 import Exits from './ui/Exits.tsx'
-import EditorPanel from './ui/EditorPanel.tsx'
 import Title, { warm } from './ui/Title.tsx'
 import Wordmark from './ui/Wordmark.tsx'
 import { Holo } from './ui/frame.tsx'
@@ -16,11 +14,22 @@ import { Bridge, Hud, Track, type Trip } from './ui/Hud.tsx'
 import Home from './ui/Home.tsx'
 import { Frame, Key } from './ui/frame.tsx'
 
+/** Only fetched when somebody wants it. */
+const Studio = lazy(() => import('./studio/ui/Studio.tsx'))
+/** Should the studio not load, or break, the map under it goes on. */
+class Guard extends Component<{ children: ReactNode; onLeave: () => void }, { why: string }> {
+  state = { why: '' }
+  static getDerivedStateFromError(e: Error) { return { why: String(e?.message ?? e) } }
+  render() { return this.state.why ? <div className="studio-wait" role="alert"><p className="fail">The studio stopped. Your project was saved up to a second ago.<small>{this.state.why}</small></p><button className="key" onClick={this.props.onLeave}><span className="face">Back to the map</span></button></div> : this.props.children }
+}
+const atStudio = () => location.hash.startsWith('#studio')
+
 /** What the map is about right now. Nothing means the whole galaxy. */
 export type Subject = { kind: 'world'; id: number } | { kind: 'route'; n: number } | { kind: 'region'; name: string } | null
-type Loaded = { base: Planet[]; lanes: Lanes; meta: GridMeta; shapes: RegionShape[]; Galaxy: typeof Galaxy }
+type Loaded = { planets: Planet[]; lanes: Lanes; meta: GridMeta; shapes: RegionShape[]; Galaxy: typeof Galaxy }
 
 const B = import.meta.env.BASE_URL
+const NONE: Planet[] = []
 const json = (f: string) => fetch(`${B}data/${f}.json`).then((r) => { if (!r.ok) throw new Error(`${f}.json: HTTP ${r.status}`); return r.json() })
 /** Asked for at once, side by side. The scene comes apart from the interface, so the first line need not wait for it. */
 const files = Promise.all([json('planets'), json('lanes'), json('meta'), json('regions'), import('./galaxy/scene.ts')])
@@ -55,14 +64,10 @@ export default function App() {
   const chrome = useRef<HTMLDivElement>(null)
 
   const [peek, setPeek] = useState<string | null>(null)
-  const [layers, setLayers] = useState<Layers>({ grid: true, routes: true, regions: true, labels: true, haze: true, backdrop: false, bridge: false, life: true })
-  const [look, setLook] = useState({ galaxy: 1, bloom: 0.42, plate: 0.6 })
-  const [editor, setEditor] = useState(false)
-
-  // The edit layer lives outside React; this is the one subscription that pulls it
-  // back in. Subscribing to the revision rather than the count: amending a world the
-  // user added changes a field without changing any count.
-  const rev = useSyncExternalStore(onEditsChange, revision)
+  const [studio, setStudio] = useState(false), directing = useRef(false)
+  directing.current = studio
+  const [layers, setLayers] = useState<Layers>({ grid: true, routes: true, regions: true, labels: true, haze: true, bridge: false, life: true })
+  const [look, setLook] = useState({ galaxy: 1, bloom: 0.42 })
 
   useEffect(() => {
     let live = true
@@ -72,20 +77,21 @@ export default function App() {
     document.fonts.load("10px 'Aurebesh Local'").then((f) => document.documentElement.classList.toggle('aurebesh', f.length > 0)).catch(() => {})
     // Building the map stops the page for a second on a new machine: the line has to be on the screen before that.
     const painted = Promise.race([new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))), wait(1000)])
-    Promise.all([files, hydrateEdits(), face, painted])
-      .then(([[base, lanes, meta, shapes, scene]]) => { if (live) setData({ base, lanes, meta, shapes, Galaxy: scene.Galaxy }) })
+    Promise.all([files, face, painted])
+      .then(([[planets, lanes, meta, shapes, scene]]) => { if (live) setData({ planets, lanes, meta, shapes, Galaxy: scene.Galaxy }) })
       .catch((e) => { if (live) setFailed(String(e.message ?? e)) })
     return () => { live = false }
   }, [])
 
-  /** The dataset with the user's amendments applied: what everything reads. */
-  const planets = useMemo(() => (data ? merged(data.base) : []), [data, rev])
+  const planets = data?.planets ?? NONE
+  /** One object for as long as the data stays: the studio starts over with a new one. */
+  const ground = useMemo(() => data && { planets: data.planets, lanes: data.lanes, regions: data.shapes }, [data])
   const world = useCallback((s: Subject) => (s?.kind === 'world' ? planets.find((p) => p.id === s.id) ?? null : null), [planets])
 
-  /** The ways out of a world, as worlds that are still on the map. */
+  /** The ways out of a world. */
   const ways = useCallback((id: number): { exit: Exit; to: Planet }[] => {
-    const i = data?.base.findIndex((p) => p.id === id) ?? -1
-    return i < 0 || !data ? [] : exitsOf(data.lanes, i).flatMap((exit) => { const to = planets.find((p) => p.id === data.base[exit.to].id); return to ? [{ exit, to }] : [] })
+    const i = planets.findIndex((p) => p.id === id)
+    return i < 0 || !data ? [] : exitsOf(data.lanes, i).map((exit) => ({ exit, to: planets[exit.to] }))
   }, [data, planets])
 
   const waysRef = useRef(ways)
@@ -134,7 +140,7 @@ export default function App() {
       else g.jump(p, cue)
     } else if (next?.kind === 'route') {
       const r = data.lanes.routes.find((x) => x.n === next.n)!
-      g.showRoute({ pts: r.pts, ids: r.stops.map((i) => data.base[i].id) }, cue)
+      g.showRoute({ pts: r.pts, ids: r.stops.map((i) => planets[i].id) }, cue)
     } else if (next) g.showRegion(next.name, cue)
     else if (o.home) g.resetView(cue)
     else g.surface(cue)
@@ -146,10 +152,12 @@ export default function App() {
   const region = useCallback((name: string) => goRef.current({ kind: 'region', name }), [])
   /** On the ruler a second press lets go. */
   const flip = useCallback((name: string) => goRef.current(now.current?.kind === 'region' && now.current.name === name ? null : { kind: 'region', name }), [])
-  const onSoon = useCallback(() => galaxy.current?.soon(), [])
   const onLayers = useCallback((l: Partial<Layers>) => setLayers((p) => ({ ...p, ...l })), [])
   const onLook = useCallback((l: Partial<typeof look>) => setLook((p) => ({ ...p, ...l })), [])
   const home = useCallback(() => goRef.current(null, { home: true }), [])
+  /** The studio has an address of its own, so Back leaves it. */
+  const leaveStudio = useCallback(() => { if (depth.current > 0) history.back(); else { history.replaceState(null, '', location.pathname + location.search); setStudio(false) } }, [])
+  const openStudio = useCallback(() => { history.pushState(null, '', '#studio'); depth.current++; setStudio(true) }, [])
   /** One step back the way you came; past the first step, up to the map. */
   const back = useCallback(() => { if (depth.current > 0) history.back(); else goRef.current(null) }, [])
 
@@ -162,8 +170,7 @@ export default function App() {
   // being thrown back to the map for missing a moon is not what anyone meant.
   const onPick = useCallback((p: Planet | null) => { if (p) visit(p); else if (now.current && now.current.kind !== 'world') goRef.current(null) }, [visit])
 
-  // Built once the data is in. Rebuilding on every edit would drop the camera back
-  // to home mid-session, so edits go through refresh() instead.
+  // Built once the data is in.
   useEffect(() => {
     if (!data || !canvas.current || !overlay.current || galaxy.current) return
     const g = (galaxy.current = new data.Galaxy({ canvas: canvas.current, overlay: overlay.current, planets, lanes: data.lanes, regions: data.shapes, meta: data.meta, ways: (p) => waysRef.current(p.id).map((w) => w.exit.pts), onPick, onCell, onNear: (n) => setAway(!n) }))
@@ -175,6 +182,7 @@ export default function App() {
     Promise.all([again ? g.built : g.overture, again ? 0 : wait(900 - (performance.now() - opened))]).then(() => {
       if (galaxy.current !== g) return
       const start = locate(location.hash)
+      if (atStudio()) setStudio(true)
       if (start || seen()) { setStage('map'); if (start) goRef.current(start, { push: false }) }
       else {
         setStage('title'); setLanded(true)
@@ -186,37 +194,44 @@ export default function App() {
   }, [data, onPick, onCell])
 
   useEffect(() => {
-    const pop = () => { depth.current = Math.max(0, depth.current - 1); goRef.current(locate(location.hash), { push: false }) }
+    const pop = () => {
+      depth.current = Math.max(0, depth.current - 1)
+      if (atStudio()) { setStudio(true); return }
+      const to = locate(location.hash), was = now.current
+      // Out of the studio, the map is as it was left; only a lit route has to be lit again.
+      if (directing.current) { setStudio(false); if (JSON.stringify(to) === JSON.stringify(was) && to?.kind !== 'route') return; setTimeout(() => goRef.current(to, { push: false })); return }
+      goRef.current(to, { push: false })
+    }
     addEventListener('popstate', pop)
     return () => removeEventListener('popstate', pop)
   }, [locate])
 
   useEffect(() => { galaxy.current?.setLayers(layers) }, [layers, data])
   useEffect(() => { galaxy.current?.setLook(look) }, [look, data])
-  useEffect(() => { if (rev) galaxy.current?.refresh(planets) }, [planets, rev])
   useEffect(() => { galaxy.current?.highlight(peek ?? (subject?.kind === 'region' ? subject.name : null)) }, [peek, subject])
 
   // Pulling back from a world puts its record away; routes and regions are read from up here.
-  const wings = open && !(away && subject?.kind === 'world') && !editor
+  const wings = open && !(away && subject?.kind === 'world')
   const [homely, setHomely] = useState(false)
   // The home panels wait until the map has all but come to rest (the way back takes 1.5 s): unfolding them costs frames.
-  useEffect(() => { if (subject || editor || stage !== 'map') { setHomely(false); return } const t = setTimeout(() => setHomely(true), 1300); return () => clearTimeout(t) }, [subject, editor, stage])
+  useEffect(() => { if (subject || stage !== 'map') { setHomely(false); return } const t = setTimeout(() => setHomely(true), 1300); return () => clearTimeout(t) }, [subject, stage])
   // Tell the scene where the interface is, so names are never placed under it.
   useEffect(() => {
     if (!data) return
-    const measure = () => galaxy.current?.setSafeArea([...document.querySelectorAll('.masthead > *, .console, .wing[data-open="true"], .editor')].map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0))
+    const measure = () => galaxy.current?.setSafeArea([...document.querySelectorAll('.masthead > *, .console, .wing[data-open="true"]')].map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0))
     const t = setTimeout(measure, 200)
     addEventListener('resize', measure)
     return () => { clearTimeout(t); removeEventListener('resize', measure) }
-  }, [data, stage, wings, shown, editor, homely])
+  }, [data, stage, wings, shown, homely])
 
   useEffect(() => {
     // Any key or click cuts a long journey, or the opening, short.
     const cut = () => galaxy.current?.hurry()
     const key = (e: KeyboardEvent) => {
+      if (directing.current) return
       cut()
       const t = e.target
-      if (e.key === 'Escape' && !e.defaultPrevented) { if (editor) setEditor(false); else if (now.current) back() }
+      if (e.key === 'Escape' && !e.defaultPrevented) { if (now.current) back() }
       if ((t instanceof HTMLElement && t.matches('input, textarea, select, [contenteditable]')) || e.metaKey || e.ctrlKey || e.altKey) return
       if (e.key.toLowerCase() === 'h') home()
       const hit = LAYERS.find((l) => l.hint.toLowerCase() === e.key.toLowerCase())
@@ -225,13 +240,13 @@ export default function App() {
     addEventListener('keydown', key)
     addEventListener('pointerdown', cut)
     return () => { removeEventListener('keydown', key); removeEventListener('pointerdown', cut) }
-  }, [editor, back, home])
+  }, [back, home])
 
   const at = world(shown), beside = subject?.kind === 'world' && !away
   const exits = useMemo(() => (at ? ways(at.id).slice(0, 10) : []), [at, ways])
 
   return (
-    <div className="app" data-stage={stage} data-landed={landed} data-beside={beside}>
+    <div className="app" data-stage={stage} data-landed={landed} data-beside={beside} data-studio={studio}>
       {data && (
         <>
           <canvas ref={canvas} className="stage" aria-label="Interactive 3D map of the Star Wars galaxy. Use the search box to reach any world by name." />
@@ -242,8 +257,8 @@ export default function App() {
           <Bridge galaxy={galaxy.current} on={layers.bridge && stage === 'map'} />
           <div className="chrome" ref={chrome} data-away={!!trip}>
             <Hud galaxy={galaxy.current} />
-            <Wings subject={shown} open={wings} planets={planets} base={data.base} lanes={data.lanes} world={at} onWorld={visit} onRoute={route} onRegion={region} />
-            <Home open={homely} galaxy={galaxy.current} planets={planets} lanes={data.lanes} base={data.base} onWorld={visit} onRoute={route} />
+            <Wings subject={shown} open={wings} planets={planets} lanes={data.lanes} world={at} onWorld={visit} onRoute={route} onRegion={region} />
+            <Home open={homely} galaxy={galaxy.current} planets={planets} lanes={data.lanes} onWorld={visit} onRoute={route} />
 
             <header className="masthead">
               <div className="where">
@@ -251,20 +266,19 @@ export default function App() {
                 <p data-on={!subject}><Frame shape="tab" /><b ref={cell} /><span ref={under} /></p>
               </div>
               <button className="mark" onClick={home} aria-label="Galactic Atlas, show the whole galaxy"><Wordmark /></button>
-              <nav><Key label={`Edit data${editCount() > 0 ? ` (${editCount()})` : ''}`} lamps={false} aria-pressed={editor} onClick={() => setEditor((v) => !v)} /></nav>
             </header>
 
             <Track trip={trip} open={!!trip} galaxy={galaxy.current} />
             <Console
               planets={planets} routes={data.lanes.routes} subject={subject} beside={beside}
-              onWorld={visit} onRoute={route} onRegion={flip} onPeek={setPeek} onHome={home}
-              layers={layers} onLayers={onLayers} onSoon={onSoon} look={look} onLook={onLook}
+              onWorld={visit} onRoute={route} onRegion={flip} onPeek={setPeek} onHome={home} onStudio={openStudio}
+              layers={layers} onLayers={onLayers} look={look} onLook={onLook}
             />
-            {editor && <EditorPanel base={data.base} planet={world(subject)} onClose={() => setEditor(false)} onPick={(p) => { if (p) visit(p); else go(null) }} />}
           </div>
           <p className="sr" role="status">{wings && at ? `Arrived at ${at.name}` : ''}</p>
         </>
       )}
+      {studio && data && galaxy.current && <Guard onLeave={leaveStudio}><Suspense fallback={<div className="studio-wait">Opening the studio</div>}><Studio galaxy={galaxy.current} world={ground!} about={subject?.kind === 'world' ? { id: subject.id } : subject?.kind === 'route' ? { route: subject.n } : subject ? { region: subject.name } : {}} onClose={leaveStudio} /></Suspense></Guard>}
       {stage !== 'map' && (
         <div className="opening" role="status">
           {failed

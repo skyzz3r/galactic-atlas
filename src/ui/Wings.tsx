@@ -11,9 +11,8 @@ type Props = {
   subject: Subject
   open: boolean
   world: Planet | null
+  /** Lane stops index into it. */
   planets: Planet[]
-  /** The dataset as shipped: lane stops index into it, whatever has since been edited. */
-  base: Planet[]
   lanes: Lanes
   onWorld: (p: Planet) => void
   onRoute: (n: number) => void
@@ -77,9 +76,9 @@ function useLate(card: Card | null, open: boolean, ms: number) {
  * What there is to say, either side of the subject: a databank tile on the left, the
  * instruments and where to go on the right. Worlds, routes and regions share both.
  */
-export default memo(function Wings({ subject, open, world, planets, base, lanes, onWorld, onRoute, onRegion }: Props) {
+export default memo(function Wings({ subject, open, world, planets, lanes, onWorld, onRoute, onRegion }: Props) {
   const doc = useIntro(world ? world.page ?? world.name : undefined)
-  const at = world ? base.findIndex((p) => p.id === world.id) : -1
+  const at = world ? planets.indexOf(world) : -1
   const calls = useMemo(() => lanes.routes.filter((r) => at >= 0 && r.stops.includes(at)), [lanes, at])
   // Keep the last contents while the wings close, so they leave with something on them.
   const kept = useRef<Card | null>(null)
@@ -89,7 +88,7 @@ export default memo(function Wings({ subject, open, world, planets, base, lanes,
     const facts: [string, string | null | undefined][] = [
       ['Sector', world.sector], ['Star', world.sun], ['Climate', world.climate], ['Terrain', world.terrain], ['Species', world.species], ['Population', world.population],
       ['Diameter', skip('size', num(world.diameter, ' km'))], ['Day', skip('day', num(world.day, ' hours', 1))], ['Year', num(world.year, ' days', 1)], ['Gravity', skip('gravity', num(world.gravity, ' standard', 2))],
-      ['Index lists', world.gridAtlas ? `${world.gridAtlas}, but its dot is in ${world.grid}` : null], ['Notes', world.note],
+      ['Index lists', world.gridAtlas ? `${world.gridAtlas}, but its dot is in ${world.grid}` : null],
     ]
     kept.current = {
       key: `w${world.id}`, tag: world.grid, seed: world.id,
@@ -110,14 +109,14 @@ export default memo(function Wings({ subject, open, world, planets, base, lanes,
       right: (
         <>
           <div className="dials">{out}</div>
-          <dl>{facts.map(([k, v]) => (v ? <div key={k}><dt>{k}</dt><dd title={v}>{k === 'Notes' ? v : brief(v)}</dd></div> : null))}</dl>
+          <dl>{facts.map(([k, v]) => (v ? <div key={k}><dt>{k}</dt><dd title={v}>{brief(v)}</dd></div> : null))}</dl>
           {calls.length > 0 && <div className="calls"><h2>Trade routes calling here</h2>{calls.map((r) => <button key={r.n} onClick={() => onRoute(r.n)}><Frame shape="arrow" /><i className="num">{r.n}</i><span>{r.name}</span></button>)}</div>}
         </>
       ),
     }
   } else if (subject?.kind === 'route') {
     // The trace doubles back in places to reach a badge; a world is still one stop.
-    const r = lanes.routes.find((x) => x.n === subject.n)!, stops = [...new Set(r.stops)].flatMap((i) => planets.find((p) => p.id === base[i].id) ?? [])
+    const r = lanes.routes.find((x) => x.n === subject.n)!, stops = [...new Set(r.stops)].map((i) => planets[i])
     const first = stops[0]?.name, last = stops.at(-1)?.name
     kept.current = {
       key: `r${r.n}`, tag: `Route ${r.n}`, seed: r.n + 40,
@@ -138,7 +137,7 @@ export default memo(function Wings({ subject, open, world, planets, base, lanes,
         <>
           <Title>{shortName(subject.name)}</Title>
           <p className="kind"><Dot region={subject.name} />{figure(inside.length)} of the {figure(planets.length)} places on this map</p>
-          <div className="prose"><p>{/Unknown|Wild/.test(subject.name) ? 'Everything here lies outside the last border the source map prints.' : 'Everything here lies inside the border the source map prints.'} Click any world to go there.</p></div>
+          <div className="prose"><p>{/Unknown|Wild/.test(subject.name) ? 'Everything here lies outside the last charted border.' : 'Everything here lies inside the charted border.'} Click any world to go there.</p></div>
         </>
       ),
       right: <><h2>Best known here</h2><ol className="worlds">{top.map((p, i) => <li key={p.id} style={{ '--i': i } as CSSProperties}><button onClick={() => onWorld(p)}><span>{p.name}</span><b>{p.grid}</b></button></li>)}</ol></>,

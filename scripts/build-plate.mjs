@@ -17,7 +17,6 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import sharp from 'sharp'
 import { makeTransform, ORIGIN } from './trace/grid.mjs'
 import { lookOf } from './looks.mjs'
 
@@ -60,7 +59,7 @@ const regionAt = (x, y) => {
 // -- worlds -------------------------------------------------------------------
 const bySurvey = new Map()
 for (const p of survey) if (!bySurvey.has(key(p.Name))) bySurvey.set(key(p.Name), p)
-// Ids outlive rebuilds: the editor's amendments are keyed by them.
+// Ids outlive rebuilds: saved studio projects refer to worlds by them.
 const idFile = join(T, 'ids.json')
 const ids = existsSync(idFile) ? J('ids.json') : Object.fromEntries(JSON.parse(readFileSync(join(OUT, 'planets.json'), 'utf8')).map((p) => [p.name, p.id]))
 let next = Math.max(...Object.values(ids)) + 1
@@ -92,7 +91,7 @@ const planets = worlds.map((w) => {
   return {
     id: (ids[uid] ??= next++), name: w.name, x, z,
     grid: w.cell, gridAtlas: w.indexCell && w.indexCell !== w.cell ? w.indexCell : null, gx: Math.floor(gr.gx), gy: Math.floor(gr.gy),
-    region, rawRegion: region, kind, big: !!w.big,
+    region, kind, big: !!w.big,
     sector: l.sector && !/^none$/i.test(l.sector) ? l.sector.split(/[,|]/)[0].trim().replace(/ sector$/i, '') : s?.Sector ?? null,
     sun: s?.SunName ?? null, suns: within(count(l.suns), 1, 6) ?? within(s?.Suns, 1, 6), moons: count(l.moons) ?? num(s?.Moons),
     position: num(s?.Position), diameter: within(s?.Diameter, 100, 300000), ...(num(s?.Diameter) ? { day: num(s.LengthDay), year: num(s.LengthYear), gravity: within(s.Gravity, 0.01, 10) } : { day: null, year: null, gravity: null }),
@@ -100,7 +99,7 @@ const planets = worlds.map((w) => {
     distance: Math.round((Math.hypot(w.px - core[0], w.py - core[1]) / g.colCell) * 50) * 100,
     image: s?.Image ?? null, climate: l.climate ?? null, terrain: l.terrain ?? null, species: l.species ?? null, population: l.population?.replace(/:\s*,\s*/g, ': ') ?? null, page: l.page ?? null, side: sideOf(w.name, l.affiliation),
     look: kind === 'world' ? lookOf(w.name, l) : null,
-    note: '', n: 0, atlas: true, px: +w.px.toFixed(1), py: +w.py.toFixed(1),
+    n: 0, atlas: true, px: +w.px.toFixed(1), py: +w.py.toFixed(1),
   }
 })
 const idx = new Map()
@@ -213,7 +212,7 @@ const regions = Object.entries(borders).map(([n, poly]) => ({ name: LONG[n] ?? n
 const tl = tf.pixelToScene(0, 0), br = tf.pixelToScene(g.W, g.H)
 // The plane is sized to the IMAGE, whose edges lie outside its own printed rules.
 const plate = {
-  image: 'img/plate.webp', sizeX: r3(br.x - tl.x), sizeZ: r3(br.z - tl.z), offsetX: r3((tl.x + br.x) / 2), offsetZ: r3((tl.z + br.z) / 2),
+  sizeX: r3(br.x - tl.x), sizeZ: r3(br.z - tl.z), offsetX: r3((tl.x + br.x) / 2), offsetZ: r3((tl.z + br.z) / 2),
   grid: { columns: g.columns, rows: g.rows, firstColumn: g.firstColumn, firstRow: g.firstRow },
 }
 writeFileSync(idFile, JSON.stringify(ids))
@@ -224,8 +223,6 @@ writeFileSync(join(OUT, 'meta.json'), JSON.stringify({
   unit: ORIGIN.unit, cx: ORIGIN.cx, cy: ORIGIN.cy, firstColumn: g.firstColumn, firstRow: g.firstRow, colShift: tf.colShift,
   centre: at(...core), plate, unknown: at(470 * S, 931 * S),
 }))
-mkdirSync(join(ROOT, 'public', 'img'), { recursive: true })
-await sharp(join(ROOT, g.source)).resize({ width: 4096 }).webp({ quality: 86, effort: 6 }).toFile(join(ROOT, 'public', 'img', 'plate.webp'))
 
 const tally = (f) => Object.entries(planets.reduce((o, p) => ((o[f(p)] = (o[f(p)] ?? 0) + 1), o), {})).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ')
 console.log(`${planets.length} worlds\n  regions: ${tally((p) => p.region)}\n  kinds: ${tally((p) => p.kind)}\n  biomes: ${tally((p) => p.look?.biome ?? '-')}\n  looks: ${tally((p) => p.look?.src ?? '-')}`)

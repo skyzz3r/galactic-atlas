@@ -8,6 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "node --experimental-strip-types src/selftest.ts",
+    "test:files": "node --experimental-strip-types src/studio/export/test.mjs",
+    "stills": "node scripts/studio-stills.mjs",
     "build-data": "node scripts/build-plate.mjs",
     "bake": "node scripts/bake-galaxy.mjs",
     "lore": "node scripts/lore.mjs",

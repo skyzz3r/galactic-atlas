@@ -7,14 +7,14 @@ import { Frame } from './frame.tsx'
 import { Aure, Blocks, Decode, Ticks } from './parts.tsx'
 import { typeOf } from './Wings.tsx'
 
-type Props = { open: boolean; galaxy: Galaxy | null; planets: Planet[]; base: Planet[]; lanes: Lanes; onWorld: (p: Planet) => void; onRoute: (n: number) => void }
+type Props = { open: boolean; galaxy: Galaxy | null; planets: Planet[]; lanes: Lanes; onWorld: (p: Planet) => void; onRoute: (n: number) => void }
 
 /** Either side of the whole map: a world to start from, and the routes that serve the most worlds. */
-export default memo(function Home({ open, galaxy, planets, base, lanes, onWorld, onRoute }: Props) {
+export default memo(function Home({ open, galaxy, planets, lanes, onWorld, onRoute }: Props) {
   // Known by sight, so the portrait is a likeness and not a guess.
   const known = useMemo(() => planets.filter((p) => p.look?.src === 'canon' && p.n > 0.5 && !WRECKED.has(p.name) && (!p.kind || p.kind === 'world')), [planets])
   const [pick, setPick] = useState(() => Math.floor(Math.random() * 997))
-  const world = known[pick % Math.max(1, known.length)], calls = useMemo(() => (world ? lanes.routes.filter((r) => r.stops.some((i) => base[i].id === world.id)).length : 0), [world, lanes, base])
+  const world = known[pick % Math.max(1, known.length)], calls = useMemo(() => (world ? lanes.routes.filter((r) => r.stops.some((i) => planets[i] === world)).length : 0), [world, lanes, planets])
   // A different world each time you come back to the map.
   useEffect(() => { if (!open) { galaxy?.point(null); const t = setTimeout(() => setPick((v) => v + 1), 600); return () => clearTimeout(t) } }, [open, galaxy])
   // Asked for as soon as the world is picked, so it is there before the panels are.

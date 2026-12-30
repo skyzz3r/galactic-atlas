@@ -10,6 +10,7 @@ import * as THREE from 'three'
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { Planet } from '../types.ts'
 import { models, picture, send } from './assets.ts'
+import { dice } from './dice.ts'
 import { MIN_PX, NOISE } from './glsl.ts'
 import { seedOf } from './planets.ts'
 import type { Ask } from './scatter.ts'
@@ -36,7 +37,7 @@ function noiseVolume(r: THREE.WebGLRenderer): { rt: THREE.WebGL3DRenderTarget; b
 const MARCH = /* glsl */ `
 precision highp float;
 precision highp sampler3D;
-uniform sampler2D uLight, uDust; uniform sampler3D uNoise; uniform vec3 uCam, uCore; uniform mat4 uInv; uniform int uSteps;
+uniform sampler2D uLight, uDust; uniform sampler3D uNoise; uniform vec3 uCam, uCore; uniform mat4 uInv; uniform int uSteps; uniform float uSeed;
 varying vec2 vUv;
 float n3(vec3 p){ return textureLod(uNoise,p/${CELLS}.,0.).r*2.-1.; }
 void main(){
@@ -47,7 +48,7 @@ void main(){
   if(t1<=t0){ gl_FragColor=vec4(0.); return; }
   // Most of the light sits on the plane, so spend the samples around the crossing.
   float tc=clamp(-ro.y/(abs(rd.y)<1e-4?1e-4:rd.y),t0,t1), A=sqrt(tc-t0), Z=sqrt(t1-tc);
-  float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+  float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+uSeed);
   vec3 sum=vec3(0.); float T=1.; int N=uSteps;
   for(int i=0;i<N;i++){
     float u0=mix(-A,Z,(float(i)+j)/float(N)), du=(A+Z)/float(N), t=tc+sign(u0)*u0*u0, dt=max(2.*abs(u0)*du,du*du*.5);
@@ -73,12 +74,16 @@ export class GalaxyVolume {
   readonly bake: Bake
   private noise: THREE.WebGL3DRenderTarget
   private was = new Float64Array(20)
-  private u = { uNoise: { value: null as THREE.Texture | null }, uSteps: { value: 54 }, uLight: { value: null as THREE.Texture | null }, uDust: { value: null as THREE.Texture | null }, uCam: { value: new THREE.Vector3() }, uCore: { value: new THREE.Vector3() }, uInv: { value: new THREE.Matrix4() } }
+  private u = { uNoise: { value: null as THREE.Texture | null }, uSteps: { value: 54 }, uSeed: { value: 0 }, uLight: { value: null as THREE.Texture | null }, uDust: { value: null as THREE.Texture | null }, uCam: { value: new THREE.Vector3() }, uCore: { value: new THREE.Vector3() }, uInv: { value: new THREE.Matrix4() } }
   private quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: MARCH, depthTest: false, depthWrite: false }))
   private sc = new THREE.Scene()
   private cam = new THREE.OrthographicCamera()
   /** 0..1, how bright the galaxy is behind the map. */
   level = 1
+  /** Samples along each ray, against the usual. */
+  fine = 1
+  /** Shifts the grain of the samples: several pictures added up then smooth each other out. */
+  set seed(v: number) { this.u.uSeed.value = v }
   /** Settles once both are in, or have failed. */
   readonly came: Promise<void>
   /** Both baked maps are in. */
@@ -118,7 +123,7 @@ export class GalaxyVolume {
     const u = this.u, now = [...u.uInv.value.multiplyMatrices(cam.matrixWorld, cam.projectionMatrixInverse).elements, ...u.uCam.value.copy(cam.position), 1]
     if (now.every((v, i) => Math.abs(v - this.was[i]) < 1e-7)) return
     this.was.set(now)
-    u.uSteps.value = dist < 30 ? 30 : 54
+    u.uSteps.value = Math.round((dist < 30 ? 30 : 54) * this.fine)
     r.setRenderTarget(this.rt)
     r.render(this.sc, this.cam)
     r.setRenderTarget(null)
@@ -157,8 +162,8 @@ export class Stars {
   private mats = [starMat(true), starMat(false)]
 
   constructor(core: THREE.Vector3, light: ReturnType<typeof picture>, count = 150000) {
-    const n = 11000, p = new Float32Array(n * 3), c = new Float32Array(n * 4), v = new THREE.Vector3()
-    for (let i = 0; i < n; i++) { v.randomDirection().multiplyScalar(900); const t = TINT[(Math.random() * 6) | 0], m = 0.06 + 0.8 * Math.pow(Math.random(), 7); p.set([v.x, v.y, v.z], i * 3); c.set([t[0] * m, t[1] * m, t[2] * m, 1.2 + 1.7 * Math.pow(Math.random(), 10)], i * 4) }
+    const n = 11000, p = new Float32Array(n * 3), c = new Float32Array(n * 4), v = new THREE.Vector3(), roll = dice(3)
+    for (let i = 0; i < n; i++) { v.setFromSphericalCoords(900, Math.acos(1 - 2 * roll()), roll() * 6.28319); const t = TINT[(roll() * 6) | 0], m = 0.06 + 0.8 * Math.pow(roll(), 7); p.set([v.x, v.y, v.z], i * 3); c.set([t[0] * m, t[1] * m, t[2] * m, 1.2 + 1.7 * Math.pow(roll(), 10)], i * 4) }
     this.sky = points(p, c, this.mats[0])
     this.sky.renderOrder = -90
     this.group.add(this.sky)

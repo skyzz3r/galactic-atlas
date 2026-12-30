@@ -18,10 +18,13 @@ const WEIGHT = [0.44, 0.24, 0.34, 0.34, 0.42, 0.5, 0.56]
 const pass = (fragmentShader: string, uniforms: Record<string, THREE.IUniform>, add = false) =>
   new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader, uniforms, depthTest: false, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NoBlending, transparent: add })
 
+/** Another way to end: the studio's own last pass, to a target of its own, with something done to the picture before it glows. */
+export type Finish = { lens: THREE.ShaderMaterial; to: THREE.WebGLRenderTarget | null; through?: (from: THREE.WebGLRenderTarget) => THREE.WebGLRenderTarget }
+
 export class Post {
   readonly target: THREE.WebGLRenderTarget
   readonly lens: THREE.ShaderMaterial
-  private mips: THREE.WebGLRenderTarget[]
+  readonly mips: THREE.WebGLRenderTarget[]
   private u = { t: { value: null as THREE.Texture | null }, uPx: { value: new THREE.Vector2() }, uK: { value: 1 } }
   // Four taps between pixels read all sixteen, so a one-pixel star never blinks in the glow.
   private bright = pass(`uniform sampler2D t; uniform vec2 uPx; varying vec2 vUv;
@@ -48,6 +51,20 @@ export class Post {
   }
 
   set strength(v: number) { this.lens.uniforms.uGlow.value = v * WEIGHT[0] }
+  static readonly glowing = WEIGHT[0]
+
+  /** What the scene is drawn on: with an alpha channel, with its depth kept, and how finely its edges are sampled. */
+  shape(alpha: boolean, depth: boolean, samples: number) {
+    const t = this.target
+    if (alpha === (t.texture.format === THREE.RGBAFormat && this.compact) && depth === !!t.depthTexture && samples === t.samples) return
+    t.dispose()
+    if (this.compact) Object.assign(t.texture, alpha ? { format: THREE.RGBAFormat, type: THREE.HalfFloatType } : hdr(this.r))
+    t.depthTexture?.dispose()
+    t.depthTexture = depth ? new THREE.DepthTexture(t.width, t.height, THREE.UnsignedIntType) : null
+    t.samples = samples
+  }
+  /** Drawn in a format that has no alpha channel. */
+  private get compact() { return hdr(this.r).type !== THREE.HalfFloatType }
 
   resize(w: number, h: number) {
     this.target.setSize(w, h)
@@ -61,21 +78,34 @@ export class Post {
   }
   // Three steps by name, so scripts/bench.js can time each.
   private view(scene: THREE.Scene, cam: THREE.Camera) { this.r.setRenderTarget(this.target); this.r.render(scene, cam) }
-  private glow() {
+  private glow(from = this.target) {
     const m = this.mips
-    this.draw(this.bright, this.target, m[0], 1)
+    this.draw(this.bright, from, m[0], 1)
     for (let i = 1; i < m.length; i++) this.draw(this.down, m[i - 1], m[i], 1)
     for (let i = m.length - 1; i > 0; i--) { this.u.uK.value = WEIGHT[i] / WEIGHT[i - 1]; this.draw(this.up, m[i], m[i - 1]) }
   }
-  private finish() { this.quad.material = this.lens; this.r.setRenderTarget(null); this.quad.render(this.r) }
+  private finish(lens = this.lens, to: THREE.WebGLRenderTarget | null = null) { this.quad.material = lens; this.r.setRenderTarget(to); this.quad.render(this.r) }
+
+  /** Only the scene, on `target`: for whoever finishes it later. */
+  expose(scene: THREE.Scene, cam: THREE.Camera) { this.view(scene, cam) }
+  /** Glow and last pass for a picture that is already there. */
+  develop(from: THREE.WebGLRenderTarget, lens: THREE.ShaderMaterial, to: THREE.WebGLRenderTarget | null) {
+    this.r.autoClear = false
+    if (lens.uniforms.uGlow.value > 0) this.glow(from)
+    this.finish(lens, to)
+    this.r.autoClear = true
+  }
 
   /** `scene` null: nothing outside can be seen (inside hyperspace), so nothing outside is drawn. */
-  render(scene: THREE.Scene | null, cam: THREE.Camera) {
+  render(scene: THREE.Scene | null, cam: THREE.Camera, end?: Finish) {
     if (scene) this.view(scene, cam)
+    const lens = end?.lens ?? this.lens
+    let from = this.target
     // Every step below covers its whole target, and the way up adds to what is there.
     this.r.autoClear = false
-    if (scene && this.lens.uniforms.uGlow.value > 0) this.glow()
-    this.finish()
+    if (scene && end?.through) from = end.through(from)
+    if (scene && lens.uniforms.uGlow.value > 0) this.glow(from)
+    this.finish(lens, end?.to)
     this.r.autoClear = true
   }
 

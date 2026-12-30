@@ -72,6 +72,7 @@ class Flares {
     this.life.forEach((l, i) => { if (l.t >= 1) { this.c.setW(i, 0); return } l.t += (dt * 1000) / l.ms; const f = Math.max(0, 1 - l.t) ** 1.8 * Math.min(1, l.t * 12), b = this.base[i]; this.c.setXYZW(i, b.r * f, b.g * f, b.b * f, l.size * (0.5 + 0.7 * l.t)) })
     this.c.needsUpdate = true
   }
+  clear() { this.life.forEach((l) => { l.t = 1 }) }
   dispose() { this.mesh.geometry.dispose(); this.mat.dispose() }
 }
 
@@ -129,8 +130,8 @@ function wakes(n: number, color: THREE.Color) {
   return o
 }
 
-type Ctx = { cam: THREE.PerspectiveCamera; px: number; dpr: number; t: number; dt: number; dist: number; still: boolean; overview: boolean; core: THREE.Vector3 }
-type Event = { name: string; t: number; len: number; frame: (s: number, c: Ctx) => void; end: () => void; ships: THREE.Object3D[] }
+export type Ctx = { cam: THREE.PerspectiveCamera; px: number; dpr: number; t: number; dt: number; dist: number; still: boolean; overview: boolean; core: THREE.Vector3 }
+export type Event = { name: string; t: number; len: number; frame: (s: number, c: Ctx) => void; end: () => void; ships: THREE.Object3D[] }
 
 export class Life {
   readonly group = new THREE.Group()
@@ -284,19 +285,23 @@ export class Life {
   /** Start one now. Used by the timer, and from the console to look at one. */
   play(name: 'fleet' | 'battle' | 'pod', c: { cam: THREE.PerspectiveCamera; core: THREE.Vector3 }) {
     if (this.event) this.stop()
-    const rep = this.hull('rep'), cis = this.hull('cis'), one = Math.random() < 0.5 ? rep : cis
-    if (!(name === 'pod' ? ['purrgil' as const] : name === 'fleet' ? [one] : [rep, cis]).every((n) => this.models.has(n))) return
-    const { cam } = c, F = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion), R = X.clone().applyQuaternion(cam.quaternion), U = UP.clone().applyQuaternion(cam.quaternion), dir = name === 'pod' || Math.random() < 0.5 ? 1 : -1
+    this.event = this.cast(name, c.cam, Math.random)
+  }
+  /** Bring its ships on and say how they move. `roll` decides everything left to chance. `near`: a battle in front of the camera, not at the galaxy's rim. `len`: how long it takes, s. Null until its models are in. */
+  cast(name: 'fleet' | 'battle' | 'pod', cam: THREE.PerspectiveCamera, roll: () => number, near = false, size = 1, len = name === 'fleet' ? 15 : name === 'battle' ? 26 : 34): Event | null {
+    const rep = this.hull('rep'), cis = this.hull('cis'), one = roll() < 0.5 ? rep : cis
+    if (!(name === 'pod' ? ['purrgil' as const] : name === 'fleet' ? [one] : [rep, cis]).every((n) => this.models.has(n))) return null
+    const F = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion), R = X.clone().applyQuaternion(cam.quaternion), U = UP.clone().applyQuaternion(cam.quaternion), dir = name === 'pod' || roll() < 0.5 ? 1 : -1
     const spot = (f: number, r: number, u: number) => cam.position.clone().addScaledVector(F, f).addScaledVector(R, r * dir).addScaledVector(U, u)
     const ships: THREE.Object3D[] = [], add = (o: THREE.Object3D | null) => { if (o) { ships.push(o); this.group.add(o) } return o! }
     const end = () => ships.forEach((o) => { this.group.remove(o); o.traverse((b) => (b as THREE.SkinnedMesh).skeleton?.dispose()); if ((o as THREE.InstancedMesh).isInstancedMesh) { (o as THREE.InstancedMesh).geometry.dispose(); ((o as THREE.InstancedMesh).material as THREE.Material).dispose() } })
     if (name === 'fleet') {
       // Three warships of one side drop out of hyperspace, cross the window, and go.
       const A = spot(78, -44, 13), Z = spot(92, 52, 19), way = Z.clone().sub(A).normalize(), q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(way, new THREE.Vector3().crossVectors(new THREE.Vector3().crossVectors(way, U), way).normalize(), new THREE.Vector3().crossVectors(way, U).normalize()))
-      const line = [0, 1, 2].map((i) => ({ o: add(this.ship(one, [13, 9.5, 8.5][i])), off: R.clone().multiplyScalar(-dir * i * 9).addScaledVector(U, [0, 5.5, -5][i]).addScaledVector(F, i * 7), at: i * 0.55, in: false, out: false }))
+      const line = [0, 1, 2].map((i) => ({ o: add(this.ship(one, [13, 9.5, 8.5][i] * size)), off: R.clone().multiplyScalar(-dir * i * 9).addScaledVector(U, [0, 5.5, -5][i]).addScaledVector(F, i * 7), at: i * 0.55, in: false, out: false }))
       line.forEach((l) => l.o.quaternion.copy(q))
-      this.event = { name, t: 0, len: 15, ships, end, frame: (s) => line.forEach((l) => {
-        const k = s - l.at, stay = 11.2, arrive = clamp(k / 0.42, 0, 1), leave = clamp((k - stay) / 0.42, 0, 1), base = l.o.userData.s ??= l.o.scale.x
+      return { name, t: 0, len, ships, end, frame: (s) => line.forEach((l) => {
+        const k = s - l.at, stay = len - 3.8, arrive = clamp(k / 0.42, 0, 1), leave = clamp((k - stay) / 0.42, 0, 1), base = l.o.userData.s ??= l.o.scale.x
         l.o.visible = k > 0 && leave < 1
         if (k > 0 && !l.in) { l.in = true; this.flares.add(A.clone().add(l.off).addScaledVector(way, 10), base * 1.5, BLUE, 520) }
         if (leave > 0 && !l.out) { l.out = true; this.flares.add(l.o.position.clone(), base * 1.8, BLUE, 640) }
@@ -307,16 +312,16 @@ export class Life {
       }) }
     } else if (name === 'battle') {
       // Separatists against the Republic, off past the rim, clear of the grid: too distant to follow, near enough to see the light of it.
-      const C = new THREE.Vector3(dir * (140 + Math.random() * 8), 6, 88 + Math.random() * 12), sideA: THREE.Vector3[] = [], sideB: THREE.Vector3[] = []
-      for (let i = 0; i < 6; i++) { const w = i < 3 ? 1 : -1, o = add(this.ship(w > 0 ? cis : rep, 11 - (i % 3) * 2.2)); o.position.copy(C).add(new THREE.Vector3(w * (13 + (i % 3) * 3), ((i % 3) - 1) * 5, ((i % 3) - 1) * 8)); o.rotation.y = w > 0 ? Math.PI : 0; (w > 0 ? sideA : sideB).push(o.position) }
+      const C = near ? spot(74, 0, 4) : new THREE.Vector3(dir * (140 + roll() * 8), 6, 88 + roll() * 12), sideA: THREE.Vector3[] = [], sideB: THREE.Vector3[] = []
+      for (let i = 0; i < 6; i++) { const w = i < 3 ? 1 : -1, o = add(this.ship(w > 0 ? cis : rep, (11 - (i % 3) * 2.2) * size)); o.position.copy(C).add(new THREE.Vector3(w * (13 + (i % 3) * 3), ((i % 3) - 1) * 5, ((i % 3) - 1) * 8)); o.rotation.y = w > 0 ? Math.PI : 0; (w > 0 ? sideA : sideB).push(o.position) }
       const n = 26, bolts = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }), n), q = new THREE.Object3D(), D = new THREE.Vector3(), shot = Array.from({ length: n }, () => ({ a: C, b: C, t: 1, v: 1, n: 0 }))
       bolts.frustumCulled = false; bolts.renderOrder = 23; add(bolts)
       for (let i = 0; i < n; i++) bolts.setColorAt(i, (i % 2 ? RED : CYAN).clone().multiplyScalar(3))
-      this.event = { name, t: 0, len: 26, ships, end, frame: (s, x) => {
-        const heat = ss(s, 0, 2) * (1 - ss(s, 22, 26))
+      return { name, t: 0, len, ships, end, frame: (s, x) => {
+        const heat = ss(s, 0, 2) * (1 - ss(s, len - 4, len))
         shot.forEach((b, i) => {
           b.t += x.dt * b.v
-          if (b.t >= 1) { if (b.n) this.flares.add(b.b, 2.2 + Math.random() * 4.5, Math.random() < 0.2 ? FIRE : i % 2 ? RED : CYAN, 260 + Math.random() * 300); const f = i % 2 ? sideA : sideB, t = i % 2 ? sideB : sideA; b.a = f[(Math.random() * 3) | 0]; b.b = t[(Math.random() * 3) | 0].clone().add(new THREE.Vector3().randomDirection().multiplyScalar(1.6)); b.t = -Math.random() * 2.2 / Math.max(0.2, heat); b.v = 1.5 + Math.random(); b.n = heat > 0.1 ? 1 : 0 }
+          if (b.t >= 1) { if (b.n) this.flares.add(b.b, 2.2 + roll() * 4.5, roll() < 0.2 ? FIRE : i % 2 ? RED : CYAN, 260 + roll() * 300); const f = i % 2 ? sideA : sideB, t = i % 2 ? sideB : sideA; b.a = f[(roll() * 3) | 0]; b.b = t[(roll() * 3) | 0].clone().add(new THREE.Vector3().setFromSphericalCoords(1.6, Math.acos(1 - 2 * roll()), roll() * 6.283)); b.t = -roll() * 2.2 / Math.max(0.2, heat); b.v = 1.5 + roll(); b.n = heat > 0.1 ? 1 : 0 }
           const k = clamp(b.t, 0, 1); D.copy(b.b).sub(b.a); q.position.copy(b.a).addScaledVector(D, k); q.quaternion.setFromUnitVectors(X, D.normalize()); q.scale.set(b.t > 0 && b.n ? 2.6 : 0, 0.22, 0.22); q.updateMatrix(); bolts.setMatrixAt(i, q.matrix)
         })
         bolts.instanceMatrix.needsUpdate = true
@@ -326,17 +331,35 @@ export class Life {
       const path = new THREE.CatmullRomCurve3([spot(92, -84, -22), spot(82, -50, -3), spot(78, -29, 11), spot(84, -4, 23), spot(100, 34, 48)]), T = new THREE.Vector3(), M = new THREE.Matrix4(), S = new THREE.Vector3(), N = new THREE.Vector3()
       // Five round the leader, far enough apart that none swims through another.
       const way = path.getTangentAt(0.5), over = new THREE.Vector3().crossVectors(F, way).normalize()
-      const pod = Array.from({ length: 6 }, (_, i) => { const len = i ? 7 + 5 * Math.random() : 17, o = add(this.ship('purrgil', len)), swim = new THREE.AnimationMixer(o); swim.clipAction(this.models.get('purrgil')!.rig!.swim).play(); return { o, swim, beat: (12 / len) ** 0.5, ph: i * 1.7, off: i ? F.clone().multiplyScalar(8.5 * Math.cos(i * 1.257)).addScaledVector(over, 8.5 * Math.sin(i * 1.257)).addScaledVector(way, (Math.random() - 0.5) * 12) : new THREE.Vector3(), lag: i * 0.020 } })
-      this.event = { name, t: 0, len: 34, ships, end, frame: (s) => pod.forEach((d) => {
+      const pod = Array.from({ length: 6 }, (_, i) => { const long = i ? 7 + 5 * roll() : 17, o = add(this.ship('purrgil', long * size)), swim = new THREE.AnimationMixer(o); swim.clipAction(this.models.get('purrgil')!.rig!.swim).play(); return { o, swim, beat: (12 / long) ** 0.5, ph: i * 1.7, off: i ? F.clone().multiplyScalar(8.5 * Math.cos(i * 1.257)).addScaledVector(over, 8.5 * Math.sin(i * 1.257)).addScaledVector(way, (roll() - 0.5) * 12) : new THREE.Vector3(), lag: i * 0.020 } })
+      return { name, t: 0, len, ships, end, frame: (s) => pod.forEach((d) => {
         // The big ones beat slower.
         d.swim.setTime(d.ph + s * d.beat)
-        const u = clamp(s / 34 - d.lag, 0, 1)
+        const u = clamp(s / len - d.lag, 0, 1)
         path.getPointAt(u, d.o.position); path.getTangentAt(u, T); d.o.position.add(d.off).addScaledVector(U, Math.sin(s * 0.5 + d.lag * 90) * 0.9)
         N.copy(U).addScaledVector(R, Math.sin(s * 0.33 + d.lag * 60) * 0.35).normalize(); S.crossVectors(T, N).normalize(); N.crossVectors(S, T); d.o.quaternion.setFromRotationMatrix(M.makeBasis(T, N, S))
       }) }
     }
   }
   private stop() { this.event?.end(); this.event = null }
+  /** One ship on a straight pass from `a` to `b` in `len` seconds, `size` long. */
+  pass(n: string, a: THREE.Vector3, b: THREE.Vector3, up: THREE.Vector3, size: number, len: number): Event | null {
+    const o = this.ship(n as Name, size)
+    if (!o) return null
+    const way = b.clone().sub(a).normalize(), side = new THREE.Vector3().crossVectors(way, up).normalize(), rig = this.models.get(n as Name)!.rig, swim = rig && new THREE.AnimationMixer(o)
+    if (rig) swim!.clipAction(rig.swim).play()
+    o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(way, new THREE.Vector3().crossVectors(side, way), side))
+    this.group.add(o)
+    return { name: 'pass', t: 0, len, ships: [o], end: () => { this.group.remove(o); o.traverse((x) => (x as THREE.SkinnedMesh).skeleton?.dispose()) }, frame: (s) => { o.position.lerpVectors(a, b, s / len); swim?.setTime(s) } }
+  }
+  /** Is this model in yet? */
+  has(n: string) { return this.models.has(n as Name) }
+  /** While the studio directs, nothing passes on its own. */
+  directed = false
+  /** Put out every flash still glowing. */
+  quiet() { this.flares.clear() }
+  /** Let the flashes age, without drawing. */
+  age(px: number, dpr: number, dt: number) { this.flares.frame(px, dpr, dt) }
 
   frame(c: Ctx, focus: { x: number; z: number } | null) {
     // Lit from the core and a little from above, like every world's surface.
@@ -345,7 +368,7 @@ export class Life {
     for (const w of this.wrecks) { const u = (w.o.material as THREE.ShaderMaterial).uniforms, d = c.cam.position.distanceTo(w.o.position); w.o.visible = d < WRECK_AT; if (!w.o.visible) continue; u.uL.value.set(c.core.x - w.o.position.x, 0, c.core.z - w.o.position.z).normalize().multiplyScalar(0.66).add(UP.clone().multiplyScalar(0.7)).normalize(); u.uTime.value = c.t; w.o.scale.setScalar(Math.max(1, c.px * d * 9)); w.o.rotation.y = c.t * 0.004 }
     this.stays = this.stays.filter((s) => { const d = c.cam.position.distanceTo(s.hub), far = d > 26; if (s.gone && far) { this.strike(s.group); return false } s.group.visible = this.on && !far; if (s.group.visible) for (const f of s.steps) f(c); return true })
     if (this.event) { this.event.t += c.dt; if (this.event.t > this.event.len || !this.on || c.dist < 40) this.stop(); else this.event.frame(this.event.t, c) }
-    else if (c.overview && this.on && !c.still) { this.wait -= c.dt; if (this.wait < 0) { this.wait = 95 + Math.random() * 90; const all = ['fleet', 'pod', 'battle'] as const; this.play(all[(this.turn = (this.turn + 1 + ((Math.random() * 2) | 0)) % 3)], c) } }
+    else if (c.overview && this.on && !c.still && !this.directed) { this.wait -= c.dt; if (this.wait < 0) { this.wait = 95 + Math.random() * 90; const all = ['fleet', 'pod', 'battle'] as const; this.play(all[(this.turn = (this.turn + 1 + ((Math.random() * 2) | 0)) % 3)], c) } }
     this.flares.frame(c.px, c.dpr, c.dt)
   }
   private turn = 2

@@ -3,9 +3,8 @@
  *
  * Run: npm test   (node --experimental-strip-types, no framework)
  *
- * Everything here is logic that has already been wrong once: the grid transform,
- * the patch layer's merge order, and the plate alignment. The WebGL half is
- * verified in the browser — see README.
+ * Everything here is logic that has already been wrong once: the grid transform
+ * and the plate alignment. The WebGL half is verified in the browser, see README.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -13,12 +12,12 @@ import { fileURLToPath } from 'node:url'
 import { dirname } from 'node:path'
 import assert from 'node:assert/strict'
 
-import { merged, sanitise, type EditsDoc } from './data/edits.ts'
 import { REGION_COLOR, REGION_ORDER, colorOf } from './regions.ts'
 import type { Lanes, Planet, RegionShape } from './types.ts'
 import { exitsOf, slugOf } from './data/network.ts'
 import { LETTERS, RIM, travel, W } from './ui/logo.ts'
 import { drawn, FLEET, HULLS, roster } from './galaxy/traffic.ts'
+import { check } from './studio/selftest.ts'
 import { CANON } from '../scripts/trace/canon.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -80,7 +79,7 @@ test('the map is not inverted on either axis', () => {
   // The camera looks along -z with world -z up the screen, so the atlas reads
   // correctly only when a low row number is at negative z and an early column
   // letter is at negative x. Getting this backwards is invisible in any single
-  // world's coordinates and obvious the moment the plate is switched on.
+  // world's coordinates and obvious beside the print.
   const mean = (f: (p: Planet) => number, keep: (p: Planet) => boolean) => {
     const s = planets.filter(keep)
     return s.reduce((a, p) => a + f(p), 0) / s.length
@@ -246,34 +245,6 @@ test('every world has an address of its own, and no markup in its facts', () => 
   for (const p of planets) for (const v of [p.climate, p.terrain, p.species, p.population, p.sector]) assert.ok(!v || !/&\w+;|\[\[|\{\{|<\w/.test(v), `${p.name}: ${v}`)
 })
 
-console.log('patch layer')
-
-const sample = planets.slice(0, 3)
-
-test('no amendments returns the survey untouched', () => {
-  assert.equal(merged(sample), sample)
-})
-
-test('a malformed document does not throw', () => {
-  const doc = sanitise({ overrides: 'nope', added: 7, deleted: ['x'] })
-  assert.deepEqual(doc, { overrides: {}, added: [], deleted: [] })
-  assert.deepEqual(sanitise(null), { overrides: {}, added: [], deleted: [] })
-})
-
-test('overrides win over the survey, and deletes remove', () => {
-  const doc: EditsDoc = sanitise({
-    overrides: { [sample[0].id]: { name: 'Renamed', gravity: 0.5 } },
-    added: [{ ...sample[0], id: 999999, name: 'Invented' }],
-    deleted: [sample[1].id],
-  })
-  const out = applyForTest(doc, sample)
-  assert.equal(out.find((p) => p.id === sample[0].id)?.name, 'Renamed')
-  assert.equal(out.find((p) => p.id === sample[0].id)?.gravity, 0.5)
-  assert.equal(out.find((p) => p.id === sample[1].id), undefined)
-  assert.equal(out.find((p) => p.id === 999999)?.name, 'Invented')
-  assert.equal(out.length, sample.length)
-})
-
 test('on the lanes, the longer a ship the larger it is drawn and the rarer it is', () => {
   const crowd = roster(4000, 0.5), count = HULLS.map((h) => crowd.filter((x) => x === h).length)
   const longest = [...HULLS].sort((a, b) => FLEET[b] - FLEET[a])
@@ -301,17 +272,7 @@ test('the logo is spelled in full, stays inside its border, and is the same draw
   }
 })
 
-/** merged() against an explicit document, mirroring its logic without needing
- *  the module's private state. Kept beside it so drift shows up here. */
-function applyForTest(doc: EditsDoc, base: Planet[]): Planet[] {
-  const gone = new Set(doc.deleted)
-  return base
-    .filter((p) => !gone.has(p.id))
-    .map((p) => {
-      const o = doc.overrides[String(p.id)]
-      return o ? { ...p, ...o } : p
-    })
-    .concat(doc.added.filter((p) => !gone.has(p.id)))
-}
+console.log('studio')
+check(test, planets, lanes, shapes, meta.centre)
 
 console.log(`\n${n} checks passed · ${planets.length} worlds · ${lanes.lanes.length} lanes · ${lanes.routes.length} routes`)

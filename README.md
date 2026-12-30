@@ -7,7 +7,7 @@ can fly to.
 ```bash
 npm install
 npm run dev     # http://localhost:5180
-npm test        # 24 checks, no browser needed
+npm test        # 28 checks, no browser needed
 npm run build
 ```
 
@@ -21,15 +21,61 @@ npm run build
 | Click a name on a lane beside a world | Take that lane to the next world |
 | Hover a colour on the ruler, or click it | Pick a region out, or go to it |
 | **Trade routes** | Trace one of the 43 from end to end and list its stops |
-| **Source map**, or `P` | Lay the printed map underneath, to check anything against it |
 | **Display**, or `L` `R` `B` `G` `S` | Names, lanes, borders, grid, stars and dust |
 | `V`, `T` | The ship's bridge around the view; passing ships and creatures |
+| **Studio** | Make pictures and videos out of the map (see below) |
 | `Esc` or the browser's Back | One step back the way you came |
 | `H` | The whole galaxy |
 | Any key or click during a jump | Skip to the arrival |
-| **Edit data** | Amend records; saved in this browser, exportable |
 
 Every world, route and region has its own address (`#world/tatooine`), so any view can be linked to.
+
+## The studio
+
+A place for people who make videos: the same engine with a camera, a timeline and an export. It opens from the console or at
+`#studio`, about whatever the map was showing, and is only downloaded then (about 100 kB).
+
+- **Start**: thirteen finished compositions (planet profile, where is it, journey, trade route, region, counting number, two worlds,
+  hologram briefing, opening crawl, endless loop, cut-out world, lower third, empty). Each fits itself to 16:9, 9:16, 1:1, 4:5, 21:9 or
+  any other shape, and is made of ordinary keys and layers that can be changed.
+- **Shots**: seventeen camera moves, joined by a cut, a flight, hyperspace, a fade, a whip or a flash. Or take hold of the picture: drag to
+  turn, right-drag to move, scroll to zoom, Alt-drag to roll and change the lens. That leaves a key at the playhead.
+- **Add**: text, counting numbers, the crawl, callouts on worlds, names, grid letters, routes and paths, lit regions, distances, facts
+  cards, five interface frames, the badge, pictures, shapes, and ships and creatures passing.
+- **Settings** on the right: every layer of the map, light, lens, hologram, background (space, see-through, any colour), spotlight, colours,
+  LUTs, and each world's own surface. A diamond beside a number makes it change over time.
+- **Sound**: voice-over and music on the timeline, with waveforms, heard in the preview and mixed into the export.
+- **Export**: H.264, H.265 (where the browser can), ProRes 422 HQ, ProRes 4444 with transparency, WebM with transparency, PNG pictures, WAV;
+  720p to 8K; motion blur; the scene and the graphics together or apart. Also positions of worlds for After Effects or as a table, the
+  camera frame by frame, and titles as subtitles. Snapshots up to 8K as PNG, JPG or WebP.
+
+Projects are saved in the browser as you work and can be moved as a file. The whole studio can be driven from the browser console,
+for making many videos in a row:
+
+```js
+const { recipes, ground, store } = studio, id = (n) => ground.planets.find((p) => p.name === n).id
+for (const n of ['Hoth', 'Naboo']) {
+  store.open(recipes.start(recipes.TEMPLATES[0], store.project, ground, { id: id(n), to: null, route: 1, region: 'Core' }))
+  const file = await studio.film({ as: 'h264', w: 1920, h: 1080 }) // a Blob; also studio.still(seconds, { w, h })
+}
+```
+
+How it works (`src/studio`):
+
+- `model.ts` is the project: plain data, asked about any moment in any order. The inspector's rows come from its lists, so a new field
+  there appears by itself. `camera.ts` turns keys and a time into a view; `recipes.ts` holds the templates, shots and looks.
+- `stage.ts` borrows the map's engine (`lend` in `galaxy/scene.ts`) and puts every part of it in the state one moment calls for, with nothing
+  eased or remembered. The same time always gives the same picture, so preview, snapshot and export agree. Whatever looks random in the
+  engine comes from `galaxy/dice.ts` for that reason.
+- `film.ts` adds up several moments of each exported frame as light, each a part of a pixel off: motion blur and smooth edges at once. Then
+  glow, colour and grain are applied to the sum, as film is developed.
+- `gfx/` draws the flat layers on one 2D canvas, in units of a 1080th of the frame's short side, so 4K is the same picture, only sharper.
+- `render.ts` makes the files; `export/` writes them without any library: MP4 and MOV, WebM, ProRes (a small WebAssembly encoder on several
+  workers), PNG and ZIP. `npm run test:files` checks those against ffmpeg.
+- `player.ts` runs the preview at up to 72 frames a second, in step with the sound. If the machine cannot keep up it gets coarser, not slower.
+- The moving stills in the library are printed by `npm run stills` with `npm run dev` on. Do that after changing a template, a shot or a look.
+
+On an RTX 3060 laptop, 1080p with light motion blur exports at 15 to 30 frames a second, depending on the shot and the format, and 4K at about 6. A laptop's built-in Intel chip makes the same 1080p file at about 3.
 
 ## Where each thing comes from
 
@@ -150,7 +196,7 @@ The others need their downloads first, then `npm run models -- venator munificen
 
 `npm run trace && npm run build-data && npm test`. To correct a name, edit `trace/read/*.txt`
 (`npm run sheet -- x0 y0 x1 y1 out.png` prints a crop with the symbol ids). To correct a lane, edit
-`trace/read/lanes.txt`. World ids are kept in `trace/ids.json` so saved edits survive a rebuild.
+`trace/read/lanes.txt`. World ids are kept in `trace/ids.json` so saved studio projects survive a rebuild.
 
 ## Fonts
 
@@ -186,7 +232,7 @@ rm -f .env.local                             # a token the line above leaves the
 git push && vercel deploy --prod
 ```
 
-Build settings and cache rules are in `vercel.json`. Still to settle, as the site is public: the title font's web licence (Fonts), the U-55 model (Ships) and the right to show the printed map (`plate.webp`).
+Build settings and cache rules are in `vercel.json`. Still to settle, as the site is public: the title font's web licence (Fonts) and the U-55 model (Ships).
 
 ## Logo
 

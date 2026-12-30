@@ -13,14 +13,13 @@ export const LAYERS: { key: keyof Layers; label: string; hint: string }[] = [
   { key: 'regions', label: 'Region borders', hint: 'B' },
   { key: 'grid', label: 'Galactic grid', hint: 'G' },
   { key: 'haze', label: 'Stars and dust', hint: 'S' },
-  { key: 'backdrop', label: 'Source map', hint: 'P' },
   { key: 'bridge', label: 'Ship\u2019s bridge', hint: 'V' },
   { key: 'life', label: 'Passing ships', hint: 'T' },
 ]
 /** Narrow enough to sit under a twelfth of the ruler. */
 const BRIEF: Record<string, string> = { 'Expansion Region': 'Expansion', 'Corporate Sector': 'Corporate', 'Unknown Regions': 'Unknown', 'Hutt Space': 'Hutt', 'Bothan Space': 'Bothan' }
 
-type Look = { galaxy: number; bloom: number; plate: number }
+type Look = { galaxy: number; bloom: number }
 type Props = {
   planets: Planet[]
   routes: Lanes['routes']
@@ -32,10 +31,9 @@ type Props = {
   onRegion: (name: string) => void
   onPeek: (name: string | null) => void
   onHome: () => void
+  onStudio: () => void
   layers: Layers
   onLayers: (l: Partial<Layers>) => void
-  /** The pointer is over the source map key. */
-  onSoon: () => void
   look: Look
   onLook: (l: Partial<Look>) => void
 }
@@ -99,7 +97,7 @@ function Search({ planets, onWorld }: { planets: Planet[]; onWorld: (p: Planet) 
 }
 
 /** Everything you can operate, in one place, on the centre line. */
-export default memo(function Console({ planets, routes, subject, beside, onWorld, onRoute, onRegion, onPeek, onHome, layers, onLayers, onSoon, look, onLook }: Props) {
+export default memo(function Console({ planets, routes, subject, beside, onWorld, onRoute, onRegion, onPeek, onHome, onStudio, layers, onLayers, look, onLook }: Props) {
   const [tray, setTray] = useState<'routes' | 'display' | null>(null)
   const box = useRef<HTMLElement>(null)
   const counts = useMemo(() => { const c = new Map<string, number>(); for (const p of planets) c.set(p.region, (c.get(p.region) ?? 0) + 1); return c }, [planets])
@@ -138,17 +136,17 @@ export default memo(function Console({ planets, routes, subject, beside, onWorld
           <div className="strip"><Aure>display</Aure><Blocks seed={5} n={8} /></div>
           <div className="scroll">
             {LAYERS.map((l) => <button key={l.key} className="switch" aria-pressed={layers[l.key]} onClick={() => onLayers({ [l.key]: !layers[l.key] })}><i><u /><u /><u /></i>{l.label}<kbd>{l.hint}</kbd></button>)}
-            <div className="sliders">{slider('galaxy', 'Galaxy light', 2)}{slider('bloom', 'Glow', 1.2)}{slider('plate', 'Source map', 1)}</div>
+            <div className="sliders">{slider('galaxy', 'Galaxy light', 2)}{slider('bloom', 'Glow', 1.2)}</div>
             <p>Drag to orbit, scroll to zoom, right-drag to pan. Any key skips a jump.</p>
             <p>Ships by others, adapted for the map: <a href="https://sketchfab.com/3d-models/venator-class-star-destroyer-ff65cd3c27234615a3b68088f67e99e4" target="_blank" rel="noreferrer">Venator Class Star Destroyer</a> by ForkyForklift and <a href="https://sketchfab.com/3d-models/general-grievous-munificent-ship-7348997beef0429dbd87038ef2d46622" target="_blank" rel="noreferrer">General Grievous Munificent Ship</a> by Cpt.Kirk, <a href="https://sketchfab.com/3d-models/star-wars-gr-75-medium-transport-071b158d02c044ee9b431aeb28b85b6a" target="_blank" rel="noreferrer">GR-75 Medium Transport</a> by Daniel and <a href="https://sketchfab.com/3d-models/u-55-loadlifter-tlj-resistance-transport-a2ba853ccabc45418a5f213c5b4b6516" target="_blank" rel="noreferrer">U-55 Loadlifter</a> by Blue-Six6, all <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>; <a href="https://sketchfab.com/3d-models/nu-class-shuttle-starwars-cw-acef1a618d36439397c9408cf33d7230" target="_blank" rel="noreferrer">Nu-Class Shuttle</a> by eemil and <a href="https://www.thingiverse.com/thing:2976952" target="_blank" rel="noreferrer">Hammerhead Corvette</a> by Snickett, both <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noreferrer">CC BY-NC</a>; <a href="https://sketchfab.com/3d-models/star-wars-cr90-corvette-6356d19e87494ad8b6f55d0f0e9ec8a7" target="_blank" rel="noreferrer">CR90 Corvette</a> by Heataker, Sketchfab Free Standard.</p>
           </div>
         </div>
 
         <Key label="Trade routes" aria-expanded={tray === 'routes'} onClick={() => flip('routes')} icon={<><circle cx="4" cy="13.500" r="1.750" /><circle cx="14" cy="4.500" r="1.750" /><path d="M5.600 12.600C9 11 6.500 7.500 12.300 5.200" /></>} />
-        <Key label="Source map" aria-pressed={layers.backdrop} disabled={beside} onPointerEnter={onSoon} onFocus={onSoon} onClick={() => onLayers({ backdrop: !layers.backdrop })} icon={<path d="M2.500 4.500 6.800 3l4.400 1.500L15.500 3v10.500L11.200 15l-4.400-1.500L2.500 15zM6.800 3v10.500M11.200 4.500V15" />} />
+        <Key label="Whole galaxy" onClick={onHome} icon={<><circle cx="9" cy="9" r="1.500" /><path d="M9 4.200c3.200 0 5.300 2 5.300 4.600M9 13.800c-3.200 0-5.300-2-5.300-4.600M4.400 6.300C5.600 3.600 8.300 2 11.200 2.300M13.600 11.700c-1.200 2.700-3.900 4.300-6.800 4" /></>} />
         <Search planets={planets} onWorld={(p) => { setTray(null); onWorld(p) }} />
         <Key label="Display" aria-expanded={tray === 'display'} onClick={() => flip('display')} icon={<><path d="M2.500 5.500h6M12.500 5.500h3M2.500 12.500h3M9.500 12.500h6" /><circle cx="10.500" cy="5.500" r="1.900" /><circle cx="7.500" cy="12.500" r="1.900" /></>} />
-        <Key label="Whole galaxy" onClick={onHome} icon={<><circle cx="9" cy="9" r="1.500" /><path d="M9 4.200c3.200 0 5.300 2 5.300 4.600M9 13.800c-3.200 0-5.300-2-5.300-4.600M4.400 6.300C5.600 3.600 8.300 2 11.200 2.300M13.600 11.700c-1.200 2.700-3.900 4.300-6.800 4" /></>} />
+        <Key label="Studio" title="Make pictures and videos out of the map" onClick={onStudio} icon={<path d="M2.500 5.500h8.500v7H2.500zM11 8l4.500-2.500v7L11 10" />} />
       </div>
     </footer>
   )

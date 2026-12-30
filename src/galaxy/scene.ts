@@ -17,14 +17,17 @@ import type { Lanes, Planet, RegionShape } from '../types.ts'
 import { picture, send, unasked } from './assets.ts'
 import { minPxOf, moonBatch, placeAll, planetBatch, type PlanetBatch } from './planets.ts'
 import { GalaxyVolume, Nebulae, Stars, Stations, sunSprites } from './deepsky.ts'
-import { Grid, RegionNames, Ribbons, buildBorders, buildLanes, buildPlate, buildRoute, cellAt, type GridMeta } from './overlays.ts'
+import { Grid, RegionNames, Ribbons, buildBorders, buildLanes, buildRoute, cellAt, type GridMeta } from './overlays.ts'
 import { COVER } from './lens.ts'
 import { Post } from './post.ts'
 import { NEIGHBOURS, Neighbours, Reaches, Sky, type Bake } from './sky.ts'
 import { Life, WRECK_AT } from './life.ts'
 import { WRECKED, type Exit } from '../data/network.ts'
 
-export type Layers = { grid: boolean; routes: boolean; regions: boolean; labels: boolean; haze: boolean; backdrop: boolean; bridge: boolean; life: boolean }
+export type Layers = { grid: boolean; routes: boolean; regions: boolean; labels: boolean; haze: boolean; bridge: boolean; life: boolean }
+
+/** Everything the map is made of, on loan. */
+export type Parts = ReturnType<Galaxy['lend']>
 
 export type GalaxyOptions = {
   canvas: HTMLCanvasElement
@@ -102,7 +105,6 @@ export class Galaxy {
   private lanes: Ribbons
   private route: Ribbons | null = null
   private onRoute = new Set<number>()
-  private plate: ReturnType<typeof buildPlate>
   /** The selected world's own moons and suns. */
   private system: { moons: ReturnType<typeof moonBatch>; suns: THREE.Mesh } | null = null
 
@@ -137,7 +139,7 @@ export class Galaxy {
   /** 0 to 1 as you come to rest beside a world. */
   private settled = 0
   /** Layer weights, eased every frame, so nothing on the map ever pops. */
-  private lay = { grid: 1, routes: 1, regions: 1, haze: 0, disc: 0, backdrop: 0, dim: 0 }
+  private lay = { grid: 1, routes: 1, regions: 1, haze: 0, disc: 0, dim: 0 }
   private lit: string | null = null
   private member: ((p: Planet) => boolean) | null = null
   private pickable: ((p: Planet) => boolean) | null = null
@@ -168,7 +170,7 @@ export class Galaxy {
   private ro: ResizeObserver
   private opts: GalaxyOptions
   private core: THREE.Vector3
-  private layers: Layers = { grid: true, routes: true, regions: true, labels: true, haze: true, backdrop: false, bridge: true, life: true }
+  private layers: Layers = { grid: true, routes: true, regions: true, labels: true, haze: true, bridge: true, life: true }
 
   constructor(opts: GalaxyOptions) {
     this.opts = opts
@@ -204,8 +206,7 @@ export class Galaxy {
     this.names = new RegionNames(opts.regions, opts.meta)
     this.borders = buildBorders(opts.regions)
     this.lanes = buildLanes(opts.lanes, flow)
-    this.plate = buildPlate(opts.meta.plate, this.renderer, this.frames)
-    this.unripe.add(this.volume.plane, this.neighbours.group, this.reaches.group, this.life.group, this.plate.object, this.grid.mesh, this.borders.glow.mesh, this.borders.lines.mesh, this.names.group, this.lanes.mesh)
+    this.unripe.add(this.volume.plane, this.neighbours.group, this.reaches.group, this.life.group, this.grid.mesh, this.borders.glow.mesh, this.borders.lines.mesh, this.names.group, this.lanes.mesh)
     this.populate()
 
     this.reticle.className = 'reticle'
@@ -254,8 +255,6 @@ export class Galaxy {
   }
   /** Each part of the map joins when it can be drawn: at once while there is no sky yet, from then on one a frame. */
   private async build(sky: Promise<void>) {
-    // Saved edits are applied in this same turn: until then, what stands for the dataset may yet be thrown away.
-    await null
     const { volume, reaches } = this, needs = new Map<THREE.Object3D, Bake>([[volume.plane, volume.bake], [reaches.group, reaches.bake]])
     const jobs = [...this.unripe.children].map(async (o) => {
       const bake = needs.get(o), join = () => { if (o.parent !== this.unripe) return; bake?.run(); this.scene.add(o); this.peek() }
@@ -397,8 +396,7 @@ export class Galaxy {
    * World names, most important first, dropped where they would overlap.
    *
    * How close the camera is decides how many names the map can carry: from far off
-   * only the worlds the galaxy is organised around, up close everything local. When
-   * the printed plate is showing it already names every world, so we stand back.
+   * only the worlds the galaxy is organised around, up close everything local.
    * Each name keeps its own element while it is up, so it can fade in and out.
    */
   private drawLabels(dist: number) {
@@ -408,7 +406,7 @@ export class Galaxy {
     this.passing = this.life.crowd.map((o) => { const r = (0.5 * o.scale.y) / this.pxAt(o.position.distanceTo(this.camera.position)), v = this.v.copy(o.position).project(this.camera); return { x: ((v.x + 1) / 2) * W, y: ((1 - v.y) / 2) * H, r } })
     for (const t of this.tags.values()) t.on = false
     if (this.layers.labels && this.fx.tunnel === 0 && this.fx.streak < 0.1) {
-      const lit = this.member, floor = this.layers.backdrop ? 0.9 : dist > 230 ? 0.6 : dist > 130 ? 0.46 : dist > 75 ? 0.26 : dist > 40 ? 0.14 : 0
+      const lit = this.member, floor = dist > 230 ? 0.6 : dist > 130 ? 0.46 : dist > 75 ? 0.26 : dist > 40 ? 0.14 : 0
       const CELL = 12, cols = Math.ceil(W / CELL) + 1, taken = new Uint8Array(cols * (Math.ceil(H / CELL) + 1))
       const mark = (x0: number, y0: number, x1: number, y1: number, test: boolean) => {
         for (let y = Math.max(0, (y0 / CELL) | 0); y <= Math.min(H / CELL, y1 / CELL); y++) for (let x = Math.max(0, (x0 / CELL) | 0); x <= Math.min(cols - 1, x1 / CELL); x++) { if (test) { if (taken[y * cols + x]) return true } else taken[y * cols + x] = 1 }
@@ -550,6 +548,7 @@ export class Galaxy {
   private loop = (now = performance.now()) => {
     if (!this.running) return
     this.raf = requestAnimationFrame(this.loop)
+    if (this.guest) { this.guest(now); return }
     if (!this.ready) { this.clock.getDelta(); return }
     if (now - this.drawn < (this.busy ? 9.5 : 32)) return
     this.drawn = now
@@ -601,10 +600,6 @@ export class Galaxy {
     const cam = this.camera, { W, H } = this, dist = cam.position.distanceTo(this.controls.target), t = this.time, still = calm(), fx = this.fx, lay = this.lay, L = this.layers
     const soft = (rate: number) => (still ? 1 : 1 - Math.exp(-dt * rate))
     for (const [k, v] of [['grid', L.grid], ['routes', L.routes], ['regions', L.regions], ['haze', L.haze], ['disc', L.haze && this.volume.ready], ['dim', !!this.lit]] as const) lay[k] += ((v ? 1 : 0) - lay[k]) * soft(9)
-    // The source map crosses at a steady pace, as a film wipe does.
-    const wiped = lay.backdrop
-    lay.backdrop = clamp(lay.backdrop + (L.backdrop && this.plate.ready ? 1 : -1) * (still ? 1 : dt / 0.8), 0, 1)
-    if (lay.backdrop !== wiped) this.wake()
 
     // Lift the subject clear of the console below it, or of the sheet on a phone.
     this.rise += ((this.selected ? (W < 900 ? H * 0.19 : H * 0.045) : 63) - this.rise) * soft(5)
@@ -641,8 +636,8 @@ export class Galaxy {
     if (stir || this.settled < 1) this.drawExits(smoothstep(this.settled, 0.6, 1) * (1 - smoothstep(dist, 5, 9)))
 
     this.nebulae.frame(cam, px, t, 1 - 0.8 * lay.dim); this.stations.frame(cam, px, t, still, this.selected, focus)
-    this.volume.level = this.level * lay.disc * (1 - 0.72 * lay.backdrop) * (1 - 0.45 * lay.dim)
-    const deep = lay.haze * (1 - 0.8 * lay.backdrop)
+    this.volume.level = this.level * lay.disc * (1 - 0.45 * lay.dim)
+    const deep = lay.haze
     this.sky.frame(cam, this.selected?.region ?? this.lit, dt, still, deep)
     this.stars.frame(cam, px, this.dpr, deep, this.sky.stars)
     const out = deep * smoothstep(dist, 12, 110) * (1 - 0.4 * lay.dim)
@@ -650,8 +645,7 @@ export class Galaxy {
     this.life.on = L.life
     if (this.whole && !this.shot && t > 1.2) this.life.load(() => this.studio(), (o) => this.warm(o))
     this.life.frame({ cam, px, dpr: this.dpr, t, dt: Math.min(dt, 0.1), dist, still, overview: !this.selected && !this.shot && !this.lit && dist > 150 && !document.hidden, core: this.core }, at ?? null)
-    this.names.frame(dist, lay.regions * (1 - lay.backdrop), this.lit, lay.dim); this.grid.frame(dist, lay.grid)
-    this.plate.frame(lay.backdrop)
+    this.names.frame(dist, lay.regions, this.lit, lay.dim); this.grid.frame(dist, lay.grid)
 
     // Lines are for reading the map; let them recede when a planet is the subject.
     const recede = 0.42 + 0.58 * smoothstep(dist, 3, 30)
@@ -697,6 +691,7 @@ export class Galaxy {
   }
 
   private resize() {
+    if (this.guest) return
     const { clientWidth: w, clientHeight: h } = this.renderer.domElement
     if (!w || !h) return
     this.W = w; this.H = h; this.wake()
@@ -716,10 +711,8 @@ export class Galaxy {
   /** Called by App with the measured panel rects whenever the layout changes. */
   setSafeArea(rects: { left: number; right: number; top: number; bottom: number }[]) { this.safeArea = rects; this.wake() }
 
-  /** Someone is about to ask for the source map: have it on the card by then. */
-  soon = () => this.plate.load()
-  setLayers(l: Partial<Layers>) { this.wake(); Object.assign(this.layers, l); if (this.layers.backdrop) this.plate.load() }
-  setLook(l: { galaxy: number; bloom: number; plate: number }) { this.wake(); this.level = l.galaxy; this.post.strength = l.bloom; this.plate.u.uOpacity.value = l.plate }
+  setLayers(l: Partial<Layers>) { this.wake(); Object.assign(this.layers, l) }
+  setLook(l: { galaxy: number; bloom: number }) { this.wake(); this.level = l.galaxy; this.post.strength = l.bloom }
 
   private litId = -1
   /** Bring one region forward and set the rest back. Null lights everything again. */
@@ -919,17 +912,6 @@ export class Galaxy {
   /** The whole map, clear of the logo and the ruler, which keep their size when the window is small. */
   private home() { const { W: w, H: h } = this; return HOME.target.clone().addScaledVector(HOME.dir, HOME.dist * Math.max(1 + Math.max(0, 850 - h) / 1500, 1.26 / (w / h))) }
 
-  /** Rebuild the worlds after the dataset was edited. App re-pushes the selection. */
-  refresh(planets: Planet[]) {
-    // Parts still being built must not be thrown away under the build.
-    if (!this.whole) { this.built.then(() => { if (this.running) this.refresh(planets) }); return }
-    this.wake()
-    this.clear(); this.faces.clear(); this.planets = planets; this.populate()
-    const p = this.selected && planets.find((q) => q.id === this.selected!.id)
-    if (p) this.selected = p
-    else this.select(null)
-  }
-
   /** Bracket a world on the map from outside it. */
   point(p: Planet | null) { this.hint = p; this.wake() }
   /** Bring on one of the rare sights now: `galaxy.event('fleet' | 'battle' | 'pod')` from the console. */
@@ -961,6 +943,53 @@ export class Galaxy {
     return new Promise<string>((done) => cv.toBlob((file) => done(file ? URL.createObjectURL(file) : '')))
   }
 
+  /** While somebody else draws the picture (the studio), its frame function. */
+  private guest: ((now: number) => void) | null = null
+  /**
+   * Hand the picture over: the map stops drawing itself, and `draw` is called for every frame instead. What comes back is all the
+   * map is made of. `back` takes it home, as it was.
+   */
+  lend(draw: (now: number) => void) {
+    const pos = this.camera.position.clone(), target = this.controls.target.clone(), on = this.selected, perch = this.perch, exits = this.exits, sky = this.stars.group.children[0]
+    if (this.shot) { const s = this.shot; this.shot = null; s.draw(1); s.end?.(); s.cue?.() }
+    this.from = null; Object.assign(this.fx, REST)
+    this.controls.enabled = this.controls.autoRotate = false
+    this.hovered = this.hint = null; this.exits = []
+    this.life.directed = true
+    this.showRoute(null)
+    this.guest = draw
+    const { renderer, scene, camera, post, neighbours, reaches, life, volume, stars, grid, names, borders, lanes, core } = this
+    return {
+      renderer, scene, camera, post, sky: this.sky, neighbours, reaches, life, volume, stars, grid, names, borders, lanes, core,
+      batch: this.batch, nebulae: this.nebulae, stations: this.stations, planets: this.planets, regions: this.opts.regions, meta: this.opts.meta, slot: this.slot, at: this.at, wrecks: [...this.lost.keys()],
+      /** The far stars, which are the sky's and not the disc's. */
+      farStars: sky,
+      /** Its place on the page, CSS px, and the pose the map was in. */
+      canvas: renderer.domElement, was: { pos, target, on: on?.id ?? null },
+      select: (p: Planet | null) => { if (p?.id !== this.selected?.id) this.select(p); return this.system },
+      system: () => this.system,
+      ripe: (o: THREE.Object3D, alone = false) => this.ripe(o, alone),
+      /** Ships and what they reflect: asked for once, brought in while the picture rests. */
+      stock: () => this.life.load(() => this.studio(), (o) => this.warm(o)),
+      back: () => {
+        this.guest = null; this.life.directed = false; this.life.quiet()
+        this.post.shape(false, false, 4)
+        renderer.setClearColor(0x010205, 1)
+        const u = this.batch.uniforms
+        u.uAll.value = u.uSize.value = u.uDots.value = u.uFine.value = 1
+        for (const r of [lanes, borders.lines, borders.glow]) { r.u.uWide.value = 1; r.u.uTint.value.w = 0; r.u.uFlow.value = r === lanes && !calm() ? 1 : 0 }
+        this.grid.fat.value = 1; this.grid.tint.value.w = 0; this.volume.fine = 1; this.sky.dome.visible = sky.visible = true
+        for (const o of [this.batch.group, this.nebulae.mesh, this.stations.group]) o.visible = true
+        for (const p of this.lost.keys()) this.lost.set(p, false)
+        this.light()
+        this.select(on); this.perch = perch; this.exits = exits
+        camera.clearViewOffset(); this.aim(pos, target)
+        this.controls.enabled = true; this.near = false
+        this.resize(); this.wake()
+      },
+    }
+  }
+
   /** What the instruments read: height over the subject, heading, and how far along a move we are. */
   get view() {
     const c = this.camera.position, t = this.controls.target, s = this.shot
@@ -971,7 +1000,7 @@ export class Galaxy {
   get debug() {
     return { distance: this.camera.position.distanceTo(this.controls.target), camera: this.camera.position.toArray().map((n) => +n.toFixed(2)), target: this.controls.target.toArray().map((n) => +n.toFixed(2)), dpr: this.dpr, visible: this.shown.filter(Boolean).length, selected: this.selected?.name ?? null, calls: this.renderer.info.render.calls }
   }
-  /** Where a world is on screen right now, CSS px. Lets a test compare it with the plate. */
+  /** Where a world is on screen right now, CSS px. For the console. */
   where(name: string) { const p = this.planets.find((q) => q.name === name); if (!p) return null; const { W, H } = this, v = new THREE.Vector3(p.x, 0, p.z).project(this.camera); return { x: ((v.x + 1) / 2) * W, y: ((1 - v.y) / 2) * H } }
 
   dispose() {
@@ -981,7 +1010,7 @@ export class Galaxy {
     const c = this.renderer.domElement
     c.removeEventListener('pointermove', this.onMove); c.removeEventListener('pointerleave', this.onLeave); c.removeEventListener('pointerdown', this.onDown); c.removeEventListener('click', this.onClick); c.removeEventListener('wheel', this.onWheel)
     this.select(null); this.showRoute(null); this.clear()
-    for (const x of [this.controls, this.sky, this.neighbours, this.reaches, this.life, this.volume, this.stars, this.grid, this.names, this.borders.lines, this.borders.glow, this.lanes, this.plate, this.post, this.renderer]) x.dispose()
+    for (const x of [this.controls, this.sky, this.neighbours, this.reaches, this.life, this.volume, this.stars, this.grid, this.names, this.borders.lines, this.borders.glow, this.lanes, this.post, this.renderer]) x.dispose()
     for (const d of [...this.marks, ...this.far, ...[...this.tags.values()].map((t) => t.el), this.reticle]) d.remove()
   }
 }

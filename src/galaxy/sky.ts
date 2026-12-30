@@ -7,6 +7,7 @@
  * change of weather, not a change of picture.
  */
 import * as THREE from 'three'
+import { dice } from './dice.ts'
 import { MIN_PX, NOISE } from './glsl.ts'
 
 type Mood = { a: string; b: string; gas: number; dust: number; stars: number; far: number; storm: number }
@@ -92,6 +93,21 @@ export class Sky {
     this.bolt = Math.max(0, this.bolt - dt * 1.9)
     u.uFlash.value = this.storm * this.bolt * (Math.random() < 0.72 ? this.bolt : 0.12)
   }
+  /**
+   * The same sky at a given moment, without easing into it: part way (`k`) from the map's own to that of a region, with its
+   * storms on the clock `t`.
+   */
+  set(cam: THREE.Camera, region: string | null, k: number, t: number, gas: number, far: number) {
+    const a = MOODS.map, b = MOODS[region ?? 'map'] ?? a, u = this.u, mix = (x: number, y: number) => x + (y - x) * k, own = region ? 0.62 : 1
+    this.dome.position.copy(cam.position)
+    u.uA.value.set(a.a).lerp(this.to.set(b.a), k); u.uB.value.set(a.b).lerp(this.to.set(b.b), k)
+    u.uGas.value = mix(a.gas, b.gas * own) * gas; u.uDust.value = mix(a.dust, b.dust); u.uFar.value = mix(a.far, b.far) * far; u.uLevel.value = 1
+    this.stars = mix(a.stars, b.stars)
+    const n = Math.floor(t / 1.7), roll = dice(n * 7919 + 13), storm = b.storm * k, hit = roll() < storm * 0.62, bolt = Math.max(0, 1 - (t - n * 1.7) * 1.9)
+    const y = roll() * 0.9 - 0.45, turn = roll() * 6.283
+    u.uBolt.value.set(Math.cos(turn), y, Math.sin(turn)).normalize()
+    u.uFlash.value = hit ? storm * bolt * (dice(Math.floor(t * 30) + n)() < 0.72 ? bolt : 0.12) : 0
+  }
   dispose() { this.cube.dispose(); this.dome.geometry.dispose(); (this.dome.material as THREE.Material).dispose() }
 }
 
@@ -154,12 +170,12 @@ export class Reaches {
     this.gas = new THREE.ShaderMaterial({ uniforms: { uLevel: { value: 1 }, t: { value: this.rt.texture } }, vertexShader: 'varying vec2 u; void main(){ u=position.xz/500.+.5; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform sampler2D t; uniform float uLevel; varying vec2 u; void main(){ gl_FragColor=vec4(texture2D(t,u).rgb*uLevel,1.); }', transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })
     const g = new THREE.Mesh(new THREE.PlaneGeometry(500, 500).rotateX(-Math.PI / 2), this.gas)
     g.position.set(core.x, -0.6, core.z); g.renderOrder = -84
-    const pos = new Float32Array(count * 3), col = new Float32Array(count * 4), c = new THREE.Color(), gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) * 1.3
+    const pos = new Float32Array(count * 3), col = new Float32Array(count * 4), c = new THREE.Color(), roll = dice(5), gauss = () => (roll() + roll() + roll() - 1.5) * 1.3
     for (let i = 0; i < count; i++) {
-      const loose = Math.random() < 0.34, r = 92 + 150 * Math.random() ** 1.7, a = loose ? Math.random() * 6.283 : (Math.random() < 0.5 ? 0 : Math.PI) + 3.4 * Math.log(r / 106) - 0.6 + gauss() * 0.42, m = (0.16 + 0.9 * Math.random() ** 6) * (1 - (r - 92) / 175)
+      const loose = roll() < 0.34, r = 92 + 150 * roll() ** 1.7, a = loose ? roll() * 6.283 : (roll() < 0.5 ? 0 : Math.PI) + 3.4 * Math.log(r / 106) - 0.6 + gauss() * 0.42, m = (0.16 + 0.9 * roll() ** 6) * (1 - (r - 92) / 175)
       pos.set([core.x + Math.cos(a) * r, gauss() * (1.6 + (r - 92) * 0.035), core.z - Math.sin(a) * r], i * 3)
-      c.setHSL(Math.random() < 0.4 ? 0.08 : 0.61, 0.6, 0.78)
-      col.set([c.r * m, c.g * m, c.b * m, 0.05 + 0.10 * Math.random() ** 5], i * 4)
+      c.setHSL(roll() < 0.4 ? 0.08 : 0.61, 0.6, 0.78)
+      col.set([c.r * m, c.g * m, c.b * m, 0.05 + 0.10 * roll() ** 5], i * 4)
     }
     const geo = new THREE.BufferGeometry()
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('iCol', new THREE.BufferAttribute(col, 4))
