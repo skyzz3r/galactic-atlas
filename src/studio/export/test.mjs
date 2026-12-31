@@ -9,13 +9,21 @@ import os from 'node:os'
 import path from 'node:path'
 import { Worker as Thread } from 'node:worker_threads'
 import { inflateSync } from 'node:zlib'
-import { Mp4 } from './mp4.ts'
+import { avcc, Mp4 } from './mp4.ts'
 import { png } from './png.ts'
 import { Pool } from './pool.ts'
 import { prores } from './prores.ts'
 import { disk, folder, memory } from './sink.ts'
 import { Webm } from './webm.ts'
 import { crc, Zip } from './zip.ts'
+
+// Firefox tells its parameter sets with the first byte twice; the frame has them right.
+{
+  const hex = (s) => Uint8Array.from(s.split(' '), (x) => parseInt(x, 16)), sps = '67 64 0 28 ac 2c', pps = '68 ce 3c 30'
+  const frame = hex(`0 0 0 2 9 10 0 0 0 6 ${sps} 0 0 0 4 ${pps} 0 0 0 2 65 1`), right = hex(`1 64 0 28 ff e1 0 6 ${sps} 1 0 4 ${pps} fd f8 f8 0`)
+  assert.deepEqual(avcc(hex(`1 64 0 28 3 1 0 7 67 ${sps} 1 0 5 68 ${pps}`), frame), right)
+  assert.equal(avcc(right, frame), right)
+}
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'export-test-')).replaceAll('\\', '/')
 const at = (name) => `${dir}/${name}`

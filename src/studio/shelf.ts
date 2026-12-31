@@ -1,6 +1,6 @@
 /** Projects and the pictures, sounds and fonts they use, kept in this browser; and as one file that can be moved elsewhere. */
 import { get, set, drop } from '../data/store.ts'
-import { read, uid, type Project } from './model.ts'
+import { read, STYLE, uid, type Project } from './model.ts'
 
 export type Entry = { id: string; name: string; at: number; dur: number; w: number; h: number; thumb?: string }
 const INDEX = 'studio:index', P = (id: string) => `studio:project:${id}`, A = (id: string) => `studio:asset:${id}`
@@ -27,6 +27,32 @@ export async function keep(file: Blob): Promise<string> { const id = uid(); awai
 export const asset = (id: string) => get<Blob>(A(id)).catch(() => undefined)
 /** Every asset a project mentions. */
 export const assetsOf = (p: Project) => [...new Set([...p.sounds.map((s) => s.src), ...(p.style.lut ? [p.style.lut] : []), ...p.layers.flatMap((l) => [l.p.src, ...(typeof l.p.font === 'string' && l.p.font.startsWith('own:') ? [l.p.font.split(':')[1]] : [])])].filter((x): x is string => typeof x === 'string' && isOwn(x)))]
+
+// -- as a link: all of it is in the address after the #, which a browser never sends anywhere ----------
+
+const LINK = '#studio=', MOST = 4 << 20
+export const isLink = (hash: string) => hash.startsWith(LINK)
+/** The part of the address that holds a project. The visitor's own files are too large for one and stay behind. */
+export async function toLink(p: Project): Promise<string> {
+  const style = Object.fromEntries(Object.entries(p.style).filter(([k, v]) => k !== 'lut' && JSON.stringify(v) !== JSON.stringify(STYLE[k as keyof typeof STYLE])))
+  const layers = p.layers.map(({ id: _, name, p: f, ...l }) => ({ ...l, ...(name ? { name } : {}), p: Object.fromEntries(Object.entries(f).filter(([k, v]) => !(k === 'src' && isOwn(String(v))) && !(k === 'font' && String(v).startsWith('own:')))) }))
+  const { id: _, sounds: __, ...rest } = p, text = JSON.stringify({ ...rest, style, layers }, (_k, v: unknown) => (typeof v === 'number' ? Math.round(v * 1e5) / 1e5 : v))
+  const b = new Uint8Array(await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer())
+  let s = ''
+  for (const x of b) s += String.fromCharCode(x)
+  return LINK + btoa(s).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')
+}
+/** Read one back, as a project of its own. */
+export async function fromLink(hash: string): Promise<Project> {
+  let raw: unknown
+  try {
+    const s = atob(/^[\w-]+/.exec(hash.slice(LINK.length))![0].replaceAll('-', '+').replaceAll('_', '/')), from = new Blob([Uint8Array.from(s, (c) => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), parts: Uint8Array<ArrayBuffer>[] = []
+    // A few bytes can unpack to gigabytes.
+    for (let n = 0; ;) { const { done, value } = await from.read(); if (done) break; if ((n += value.length) > MOST) { void from.cancel(); throw new Error('too large') } parts.push(value) }
+    raw = JSON.parse(await new Blob(parts).text())
+  } catch { throw new Error('This link is broken or was cut short. Ask for it again, or for the project as a file.') }
+  return { ...read(raw), id: uid() }
+}
 
 const url = (b: Blob) => new Promise<string>((done, fail) => { const r = new FileReader(); r.onload = () => done(r.result as string); r.onerror = () => fail(r.error); r.readAsDataURL(b) })
 /** The project with everything in it, as a file. */

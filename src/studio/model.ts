@@ -205,8 +205,8 @@ export const LAYERS = {
     pick('look', 'Shape', { rect: 'Rectangle', cut: 'Cut-corner plate', line: 'Line', ring: 'Ring', arrow: 'Arrow', scrim: 'Shade from an edge' }, 'cut'), pick('side', 'Edge', { left: 'Left', right: 'Right', top: 'Top', bottom: 'Bottom' }, 'left', { when: ['look', 'scrim'] }),
     n('w', 'Width', 0, 4000, 600), n('h', 'Height', 0, 4000, 300, { when: BODY }), c('color', 'Fill', '#05070a', { when: BODY }), n('fill', 'Fill opacity', 0, 1, 0.8, { step: 0.01, when: BODY }), c('lineColor', 'Outline', '#cfe9f0', { when: EDGE }), n('line', 'Outline width', 0, 40, 2, { when: EDGE }), n('draw', 'Outline drawn', 0, 1, 1, { step: 0.01, when: EDGE }), ...PLACE(50, 50)] },
   event: { label: 'Ships and creatures', group: 'Scene', fields: [
-    pick('of', 'What', { pod: 'Purrgil pod', fleet: 'Warships arrive', battle: 'Far battle', fly: 'Ship flies past' }, 'pod'), pick('ship', 'Ship', { venator: 'Venator', munificent: 'Munificent', cruiser: 'Halberd', cr90: 'CR90 corvette', hammerhead: 'Hammerhead', gr75: 'GR-75 transport', u55: 'U-55 loadlifter', nu: 'Nu shuttle', purrgil: 'Purrgil' }, 'venator', { when: ['of', 'fly'] }),
-    n('size', 'Size', 0.05, 6, 1, { anim: false, step: 0.05 }), n('seed', 'Variation', 1, 99, 7, { step: 1, anim: false }), n('fx', 'From, across', -150, 250, -30, { unit: '%', when: ['of', 'fly'], anim: false }), n('fy', 'From, down', -150, 250, 70, { unit: '%', when: ['of', 'fly'], anim: false }), n('tx', 'To, across', -150, 250, 130, { unit: '%', when: ['of', 'fly'], anim: false }), n('ty', 'To, down', -150, 250, 30, { unit: '%', when: ['of', 'fly'], anim: false }), n('near', 'Distance from the camera', 0.05, 3, 0.5, { when: ['of', 'fly'], anim: false, step: 0.01 })] },
+    pick('of', 'What', { pod: 'Purrgil pod', fleet: 'Warships arrive', battle: 'Far battle', fly: 'Ship flies past' }, 'pod'), pick('ship', 'Ship', { venator: 'Venator', munificent: 'Munificent', cr90: 'CR90 corvette', hammerhead: 'Hammerhead', gr75: 'GR-75 transport', u55: 'U-55 loadlifter', nu: 'Nu shuttle', purrgil: 'Purrgil' }, 'venator', { when: ['of', 'fly'] }),
+    n('size', 'Size', 0.05, 6, 1, { anim: false, step: 0.05 }), n('seed', 'Variation', 1, 99, 7, { step: 1, anim: false, when: ['of', 'pod', 'fleet', 'battle'] }), n('fx', 'From, across', -150, 250, -30, { unit: '%', when: ['of', 'fly'], anim: false }), n('fy', 'From, down', -150, 250, 70, { unit: '%', when: ['of', 'fly'], anim: false }), n('tx', 'To, across', -150, 250, 130, { unit: '%', when: ['of', 'fly'], anim: false }), n('ty', 'To, down', -150, 250, 30, { unit: '%', when: ['of', 'fly'], anim: false }), n('near', 'Distance from the camera', 0.05, 3, 0.5, { when: ['of', 'fly'], anim: false, step: 0.01 })] },
 } as const satisfies Record<string, { label: string; group: string; fields: Field[] }>
 export type LayerType = keyof typeof LAYERS
 export const fieldsOf = (t: LayerType): readonly Field[] => LAYERS[t].fields
@@ -256,19 +256,44 @@ export function titleOf(l: Layer, world: (id: number) => string | undefined): st
   return LAYERS[l.type].label
 }
 
+const HEX = /^#[\da-f]{3,8}$/i, finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+/** Can this be the value of that field? A project may come from a stranger's link. */
+function fits(f: Field, v: unknown): boolean {
+  if (isKeyed(v)) return !!f.anim && (v as Key<unknown>[]).every((k) => k && finite(k.t) && !isKeyed(k.v) && fits(f, k.v))
+  switch (f.kind) {
+    case 'num': case 'route': return finite(v)
+    case 'color': return typeof v === 'string' && HEX.test(v)
+    case 'flag': return typeof v === 'boolean'
+    case 'worlds': return Array.isArray(v) && v.every(finite)
+    case 'many': return Array.isArray(v) && v.every((x) => typeof x === 'string')
+    case 'world': { const s = v as { id?: unknown; x?: unknown; z?: unknown } | null; return s === null || (typeof s === 'object' && (finite(s.id) || (finite(s.x) && finite(s.z)))) }
+    case 'image': return v === null || typeof v === 'string'
+    // A choice that is no longer there, such as a ship that was taken out, falls back to the default.
+    case 'pick': return !!f.of?.some(([k]) => k === v)
+    default: return typeof v === 'string'
+  }
+}
+const NULLS = ['mood', 'laneColor', 'borderColor', 'gridColor', 'lut']
+const styled = (k: string, v: unknown) => { const d = STYLE[k as keyof Style]; return (v === null && NULLS.includes(k)) || (k === 'back' ? ['space', 'clear', 'color'].includes(v as string) : k === 'mood' || k === 'lut' ? typeof v === 'string' : typeof d === 'number' ? finite(v) : typeof d === 'boolean' ? typeof v === 'boolean' : typeof v === 'string' && HEX.test(v)) }
+const DRESS: Record<keyof WorldStyle, (v: unknown) => boolean> = { size: finite, density: finite, hide: (v) => typeof v === 'boolean', name: (v) => typeof v === 'string', t: (v) => v === 0 || v === 1 || v === 2, a: (v) => v === '' || (typeof v === 'string' && HEX.test(v)), c: (v) => Array.isArray(v) && v.length === 4 && v.every((x) => typeof x === 'string' && HEX.test(x)), p: (v) => Array.isArray(v) && v.length === 8 && v.every(finite) }
+const only = (o: unknown, ok: (k: string, v: unknown) => boolean) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k, v]) => ok(k, v)))
+const WAYS = ['move', 'cut', 'jump', 'route', 'lanes', 'dip', 'flash', 'whip'], wayOk = (v: Via | undefined) => !!v && WAYS.includes(v.k) && Object.values(v).every((x) => typeof x === 'string' || finite(x))
+
 /** Read a project somebody saved. Whatever is missing or wrong falls back to its default; only something that is no project at all is refused. */
 export function read(raw: unknown): Project {
   const r = raw as Partial<Project> | null
   if (!r || typeof r !== 'object' || r.v !== 1 || !Array.isArray(r.cam) || !Array.isArray(r.layers)) throw new Error('This is not a studio project.')
   const b = blank(), ok = (v: unknown, lo: number, hi: number, or: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : or), list = <T>(v: unknown) => (Array.isArray(v) ? (v as T[]) : [])
   const keys = (v: unknown): Num | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : isKeyed(v) ? (v as unknown as Key[]).filter((k) => Number.isFinite(k.t) && Number.isFinite(k.v)).sort((x, y) => x.t - y.t) : undefined)
-  const cam = r.cam.filter((k) => k && Number.isFinite(k.t) && k.pose && Object.keys(HOME).every((x) => Number.isFinite(k.pose[x as keyof Pose]))).sort((x, y) => x.t - y.t)
+  const cam = r.cam.filter((k) => k && Number.isFinite(k.t) && k.pose && Object.keys(HOME).every((x) => Number.isFinite(k.pose[x as keyof Pose]))).sort((x, y) => x.t - y.t).map(({ t, pose, e, via, on }) => ({ t, pose, ...(e && e in EASES ? { e } : {}), ...(wayOk(via) ? { via } : {}), on: finite(on) ? on : null }))
+  const spot = r.style?.spot as Partial<Style['spot']> | undefined
   return {
     v: 1, id: typeof r.id === 'string' ? r.id : b.id, name: typeof r.name === 'string' ? r.name.slice(0, 200) : b.name,
     w: Math.round(ok(r.w, 16, 8192, b.w) / 2) * 2, h: Math.round(ok(r.h, 16, 8192, b.h) / 2) * 2, fps: ok(r.fps, 1, 240, b.fps), dur: ok(r.dur, 0.1, 3600, b.dur), cam: cam.length ? cam : b.cam,
     scene: Object.fromEntries(Object.entries(r.scene ?? {}).flatMap(([k, v]) => { const a = keys(v); return sceneProp.has(k) && a !== undefined ? [[k, a]] : [] })),
-    style: { ...b.style, ...(r.style ?? {}), spot: { ...b.style.spot, ...(r.style?.spot ?? {}) } }, worlds: r.worlds && typeof r.worlds === 'object' ? r.worlds : {},
-    layers: list<Layer>(r.layers).filter((l) => l && l.type in LAYERS && Number.isFinite(l.start) && Number.isFinite(l.end)).map((l) => ({ ...l, id: String(l.id ?? uid()), name: String(l.name ?? ''), in: { k: l.in?.k in MOVES ? l.in.k : 'fade', d: ok(l.in?.d, 0, 60, 0.6) }, out: { k: l.out?.k in MOVES ? l.out.k : 'fade', d: ok(l.out?.d, 0, 60, 0.4) }, p: l.p && typeof l.p === 'object' ? l.p : {} })),
-    sounds: list<Sound>(r.sounds).filter((s) => s && typeof s.src === 'string' && Number.isFinite(s.start) && Number.isFinite(s.end)), marks: list<Mark>(r.marks).filter((m) => m && Number.isFinite(m.t)),
+    style: { ...b.style, ...only(r.style, (k, v) => k in STYLE && k !== 'spot' && styled(k, v)), spot: { regions: list<string>(spot?.regions).filter((x) => typeof x === 'string'), ids: list<number>(spot?.ids).filter(finite) } },
+    worlds: Object.fromEntries(Object.entries(r.worlds && typeof r.worlds === 'object' ? r.worlds : {}).filter(([k]) => finite(+k)).map(([k, w]) => [k, only(w, (x, v) => x in DRESS && DRESS[x as keyof WorldStyle](v))])),
+    layers: list<Layer>(r.layers).filter((l) => l && l.type in LAYERS && Number.isFinite(l.start) && Number.isFinite(l.end)).map((l) => ({ ...l, id: String(l.id ?? uid()), name: String(l.name ?? ''), in: { k: l.in?.k in MOVES ? l.in.k : 'fade', d: ok(l.in?.d, 0, 60, 0.6) }, out: { k: l.out?.k in MOVES ? l.out.k : 'fade', d: ok(l.out?.d, 0, 60, 0.4) }, p: only(l.p, (k, v) => { const f = fieldsOf(l.type).find((x) => x.k === k); return !!f && fits(f, v) }) })),
+    sounds: list<Sound>(r.sounds).filter((s) => s && typeof s.src === 'string' && Number.isFinite(s.start) && Number.isFinite(s.end)), marks: list<Mark>(r.marks).filter((m) => m && Number.isFinite(m.t)).map((m) => ({ t: m.t, name: String(m.name ?? '') })),
   }
 }

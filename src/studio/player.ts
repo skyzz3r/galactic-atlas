@@ -78,7 +78,7 @@ export class Player {
     for (const s of p.sounds) this.sound(s.src)
     for (const f of fontsOf(p)) if (!this.faces.has(f)) { this.faces.add(f); void this.face(f).then(() => { this.dirty = true }) }
     for (const s of picturesOf(p)) this.picture(s)
-    this.colour(p)
+    void this.colour(p)
   }
 
   // -- things a project brings along ------------------------------------------------------
@@ -110,7 +110,7 @@ export class Player {
   /** Settles once every font, picture and sound of the project is in. */
   async stocked(p: Project) {
     const until = performance.now() + 15000
-    await Promise.all([...fontsOf(p).map((f) => this.face(f)), ...p.sounds.map((s) => this.sound(s.src))])
+    await Promise.all([this.colour(p), ...fontsOf(p).map((f) => this.face(f)), ...p.sounds.map((s) => this.sound(s.src))])
     const wait = async (ok: () => boolean) => { while (!ok() && performance.now() < until) await new Promise((r) => setTimeout(r, 60)) }
     const ships = p.layers.filter((l) => l.type === 'event' && !l.off).flatMap((l) => (l.p.of === 'fly' ? [String(l.p.ship ?? 'venator')] : l.p.of === 'fleet' || l.p.of === 'battle' ? ['venator', 'munificent'] : ['purrgil']))
     await wait(() => picturesOf(p).every((s) => { this.picture(s); return !!this.pictures.get(s) }))
@@ -118,11 +118,12 @@ export class Player {
   }
 
   private table: string | null = null
+  private graded: Promise<void> = Promise.resolve()
   private colour(p: Project) {
-    if (p.style.lut === this.table) return
+    if (p.style.lut === this.table) return this.graded
     this.table = p.style.lut
-    if (!this.table) { this.stage.film.grade(null); return }
-    asset(this.table).then(async (b) => { if (b && this.table === p.style.lut) { this.stage.film.grade(cube(await b.text())); this.dirty = true } }).catch((e) => console.warn('the LUT could not be read', e))
+    if (!this.table) { this.stage.film.grade(null); return (this.graded = Promise.resolve()) }
+    return (this.graded = asset(this.table).then(async (b) => { if (b && this.table === p.style.lut) { this.stage.film.grade(cube(await b.text())); this.dirty = true } }).catch((e) => console.warn('the LUT could not be read', e)))
   }
 
   // -- the screen ------------------------------------------------------------------------

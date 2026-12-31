@@ -8,7 +8,7 @@
  */
 import * as THREE from 'three'
 import { cutBetween, takeAt, type Take } from './camera.ts'
-import { Mp4 } from './export/mp4.ts'
+import { avcc, Mp4 } from './export/mp4.ts'
 import { png } from './export/png.ts'
 import { Pool } from './export/pool.ts'
 import type { Sink } from './export/sink.ts'
@@ -23,7 +23,7 @@ export const FORMATS = {
   hevc: { label: 'MP4, H.265', ext: 'mp4', mime: 'video/mp4', clear: false, tip: 'Half the size of H.264 at the same quality. Needs a recent editor.' },
   prores: { label: 'ProRes 422 HQ', ext: 'mov', mime: 'video/quicktime', clear: false, tip: 'For editing and grading: Premiere, Resolve, Final Cut, After Effects, Avid. Large files.' },
   prores4: { label: 'ProRes 4444, see-through', ext: 'mov', mime: 'video/quicktime', clear: true, tip: 'Keeps transparency. To lay over your own footage in any editor.' },
-  webm: { label: 'WebM, see-through', ext: 'webm', mime: 'video/webm', clear: true, tip: 'Small, with transparency. For OBS, websites and streaming overlays.' },
+  webm: { label: 'WebM, see-through', ext: 'webm', mime: 'video/webm', clear: true, tip: 'Small, with transparency. For OBS, websites and streaming. For an editor, take ProRes 4444.' },
   png: { label: 'PNG pictures', ext: 'zip', mime: 'application/zip', clear: true, tip: 'One picture a frame, lossless, with transparency. Every program can read it.' },
   wav: { label: 'Sound only, WAV', ext: 'wav', mime: 'audio/wav', clear: false, tip: 'The mix of all sounds.' },
 } as const
@@ -195,27 +195,26 @@ async function mix(player: Player, p: Project, from: number, to: number): Promis
   return a.startRendering()
 }
 function pcm(b: AudioBuffer) { const l = b.getChannelData(0), r = b.getChannelData(1), o = new Int16Array(b.length * 2); for (let i = 0; i < b.length; i++) { o[i * 2] = Math.max(-1, Math.min(1, l[i])) * 32767; o[i * 2 + 1] = Math.max(-1, Math.min(1, r[i])) * 32767 } return new Uint8Array(o.buffer) }
-type Packets = { codec: 'mp4a' | 'Opus'; list: { d: Uint8Array; n: number }[]; description?: Uint8Array; delay: number }
+/** How many bits a second of AAC this browser makes: Windows no more than 192000, Firefox none at all. */
+export const aac = async () => { if (typeof AudioEncoder !== 'undefined') for (const bitrate of [256000, 192000]) if ((await AudioEncoder.isConfigSupported({ codec: 'mp4a.40.2', sampleRate: HZ, numberOfChannels: 2, bitrate }).catch(() => null))?.supported) return bitrate; return 0 }
+type Packets = { codec: 'mp4a' | 'Opus' | 'sowt'; list: { d: Uint8Array; n: number }[]; description?: Uint8Array; delay: number }
 async function pack(b: AudioBuffer, webm: boolean): Promise<Packets | null> {
-  if (typeof AudioEncoder === 'undefined') return null
-  const both = [['mp4a.40.2', 'mp4a'], ['opus', 'Opus']] as const
-  for (const [codec, name] of webm ? [both[1]] : both) {
-    const cfg = { codec, sampleRate: HZ, numberOfChannels: 2, bitrate: 256000 }
-    if (!(await AudioEncoder.isConfigSupported(cfg).catch(() => null))?.supported) continue
-    const run = async (src: AudioBuffer) => {
-      const list: Packets['list'] = []; let description: Uint8Array | undefined, bad: Error | null = null
-      const enc = new AudioEncoder({ output: (c, m) => { const d = new Uint8Array(c.byteLength); c.copyTo(d); list.push({ d, n: Math.round(((c.duration ?? 0) * HZ) / 1e6) || (codec === 'opus' ? 960 : 1024) }); const x = m?.decoderConfig?.description; if (x && !description) description = new Uint8Array(ArrayBuffer.isView(x) ? x.buffer.slice(x.byteOffset, x.byteOffset + x.byteLength) : (x as ArrayBuffer).slice(0)) }, error: (e) => { bad = e } })
-      enc.configure(cfg)
-      const N = 9600, flat = new Float32Array(N * 2)
-      for (let i = 0; i < src.length; i += N) { const n = Math.min(N, src.length - i); flat.fill(0); flat.set(src.getChannelData(0).subarray(i, i + n), 0); flat.set(src.getChannelData(1).subarray(i, i + n), n); enc.encode(new AudioData({ format: 'f32-planar', sampleRate: HZ, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round((i / HZ) * 1e6), data: flat.subarray(0, n * 2) })) }
-      await enc.flush(); enc.close()
-      if (bad) throw bad
-      return { list, description }
-    }
-    const { list, description } = await run(b)
-    return { codec: name, list, description, delay: codec === 'opus' ? 312 : await lateness(run) }
+  if (webm && typeof AudioEncoder === 'undefined') return null
+  const bitrate = webm ? 256000 : await aac(), codec = webm ? 'opus' : 'mp4a.40.2', cfg = { codec, sampleRate: HZ, numberOfChannels: 2, bitrate }
+  // Never Opus in an MP4: many editors stay silent with it. Without AAC the sound goes in as it is, and the file is a MOV.
+  if (!bitrate) { const d = pcm(b), list: Packets['list'] = []; for (let i = 0; i < d.length; i += 8192) { const x = d.subarray(i, i + 8192); list.push({ d: x, n: x.length / 4 }) } return { codec: 'sowt', list, delay: 0 } }
+  const run = async (src: AudioBuffer) => {
+    const list: Packets['list'] = []; let description: Uint8Array | undefined, bad: Error | null = null
+    const enc = new AudioEncoder({ output: (c, m) => { const d = new Uint8Array(c.byteLength); c.copyTo(d); list.push({ d, n: Math.round(((c.duration ?? 0) * HZ) / 1e6) || (codec === 'opus' ? 960 : 1024) }); const x = m?.decoderConfig?.description; if (x && !description) description = new Uint8Array(ArrayBuffer.isView(x) ? x.buffer.slice(x.byteOffset, x.byteOffset + x.byteLength) : (x as ArrayBuffer).slice(0)) }, error: (e) => { bad = e } })
+    enc.configure(cfg)
+    const N = 9600, flat = new Float32Array(N * 2)
+    for (let i = 0; i < src.length; i += N) { const n = Math.min(N, src.length - i); flat.fill(0); flat.set(src.getChannelData(0).subarray(i, i + n), 0); flat.set(src.getChannelData(1).subarray(i, i + n), n); enc.encode(new AudioData({ format: 'f32-planar', sampleRate: HZ, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round((i / HZ) * 1e6), data: flat.subarray(0, n * 2) })) }
+    await enc.flush(); enc.close()
+    if (bad) throw bad
+    return { list, description }
   }
-  return null
+  const { list, description } = await run(b)
+  return { codec: webm ? 'Opus' : 'mp4a', list, description, delay: webm ? 312 : await lateness(run) }
 }
 /** AAC starts with some silence of the encoder's own, and each encoder has its own length. A click sent through and found again tells how long it is. */
 async function lateness(run: (b: AudioBuffer) => Promise<{ list: Packets['list']; description?: Uint8Array }>): Promise<number> {
@@ -296,10 +295,10 @@ export async function render(player: Player, p: Project, o: Order, to: Sink | Fo
           end: async () => { await way; await colour.end(); await veil?.end(); await turn; while (packets && ai < packets.list.length) { const x = packets.list[ai++]; await file.audio(x.d, (at / HZ) * 1000); at += x.n } return file.finish() }, drop: () => { colour.drop(); veil?.drop() },
         }
       } else {
-        const file = new Mp4(sink!, 'mp4', { codec: o.as === 'hevc' ? 'hvc1' : 'avc1', w: o.w, h: o.h, fps: o.fps }, packets ? { codec: packets.codec, rate: HZ, channels: 2, description: packets.description, delay: packets.delay } : undefined)
+        const file = new Mp4(sink!, packets?.codec === 'sowt' ? 'mov' : 'mp4', { codec: o.as === 'hevc' ? 'hvc1' : 'avc1', w: o.w, h: o.h, fps: o.fps }, packets ? { codec: packets.codec, rate: HZ, channels: 2, description: packets.description, delay: packets.delay } : undefined)
         const enc = new Coder(cfg, o.fps, async (d, key, us, m) => {
           const x = m?.decoderConfig?.description
-          if (x) file.describe('video', new Uint8Array(ArrayBuffer.isView(x) ? x.buffer.slice(x.byteOffset, x.byteOffset + x.byteLength) : (x as ArrayBuffer)))
+          if (x) { const told = new Uint8Array(ArrayBuffer.isView(x) ? x.buffer.slice(x.byteOffset, x.byteOffset + x.byteLength) : (x as ArrayBuffer)); file.describe('video', o.as === 'h264' ? avcc(told, d) : told) }
           while (packets && ai < packets.list.length && at / HZ <= us / 1e6 + 0.02) { const y = packets.list[ai++]; at += y.n; await file.audio(y.d, y.n) }
           await file.video(d, { key, shift: Math.round((us * o.fps) / 1e6) - written }); written++
         })

@@ -17,7 +17,7 @@ import type { Lanes, Planet, RegionShape } from './types.ts'
 import { exitsOf, slugOf } from './data/network.ts'
 import { LETTERS, RIM, travel, W } from './ui/logo.ts'
 import { drawn, FLEET, HULLS, roster } from './galaxy/traffic.ts'
-import { check } from './studio/selftest.ts'
+import { check, links } from './studio/selftest.ts'
 import { CANON } from '../scripts/trace/canon.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -274,5 +274,7 @@ test('the logo is spelled in full, stays inside its border, and is the same draw
 
 console.log('studio')
 check(test, planets, lanes, shapes, meta.centre)
+await links(planets, lanes, shapes, meta.centre)
+test('a project fits into a link and comes out the same', () => {})
 
 console.log(`\n${n} checks passed · ${planets.length} worlds · ${lanes.lanes.length} lanes · ${lanes.routes.length} routes`)

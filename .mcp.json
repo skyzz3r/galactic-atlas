@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "galactic-atlas": { "command": "node", "args": ["mcp/server.mjs"] }
+  }
+}

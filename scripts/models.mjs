@@ -1,10 +1,10 @@
-// Rebuilds the ship and shipyard models: `npm run models`, or `npm run models -- yard`.
+// Rebuilds the shipyard model: `npm run models`.
 // The rest are built only when named: they start from downloads (see capital.py, traffic.py and purrgil.py).
 import { spawnSync } from 'node:child_process'
 
 const BLENDER = process.env.BLENDER ?? 'C:/Program Files/Blender Foundation/Blender 4.5/blender.exe'
 const names = process.argv.slice(2), from = { venator: 'capital', munificent: 'capital', cr90: 'traffic', hammerhead: 'traffic', gr75: 'traffic', u55: 'traffic', nu: 'traffic' }
-for (const n of names.length ? names : ['cruiser', 'yard']) {
+for (const n of names.length ? names : ['yard']) {
   const r = spawnSync(BLENDER, ['-b', '--python-exit-code', '1', '-P', `scripts/blender/${from[n] ?? n}.py`, '--', n], { stdio: 'inherit' })
   if (r.status) process.exit(r.status)
 }

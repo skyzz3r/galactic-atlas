@@ -10,7 +10,8 @@ import { LAYERS, sceneProp, isKeyed, titleOf, type CamKey, type Key, type Layer,
 import { store, useOf, useProject, type Pick } from '../store.ts'
 import { I, Icon, Tool, useDesk } from './controls.tsx'
 
-const HEAD = 196
+/** Width of the names on the left. */
+export const HEAD = innerWidth <= 900 ? 128 : 196
 const clock = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(t % 1 ? 1 : 0).padStart(t % 1 ? 4 : 2, '0')}`
 const VIAS: Record<string, string> = { cut: 'cut', jump: 'hyperspace', dip: 'fade', flash: 'flash', whip: 'whip', route: 'route', lanes: 'lanes' }
 

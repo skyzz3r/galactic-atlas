@@ -31,7 +31,7 @@ export const g: any = new Galaxy({ canvas: document.getElementById('c') as HTMLC
 await g.built
 export const r: THREE.WebGLRenderer = g.renderer
 // The ships come once the map is up; wait for the ones the film flies.
-for (let i = 0; i < 300 && !['gr75', 'cruiser', 'venator', 'munificent', 'cr90'].every((n) => g.life.models.has(n)); i++) await new Promise((k) => setTimeout(k, 200))
+for (let i = 0; i < 300 && !['gr75', 'venator', 'munificent', 'cr90'].every((n) => g.life.models.has(n)); i++) await new Promise((k) => setTimeout(k, 200))
 g.running = false
 for (const f of ['project', 'hover', 'drawLabels', 'drawMarks', 'drawReticle', 'drawFar', 'drawExits', 'govern']) g[f] = () => {}
 r.debug.checkShaderErrors = true

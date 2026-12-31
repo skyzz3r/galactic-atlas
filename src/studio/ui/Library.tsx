@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { shortName } from '../../regions.ts'
 import { blank, layer, LAYERS, uid, type Layer, type LayerType, type Project } from '../model.ts'
 import { AMOUNTS, addShot, amount, home, JOINS, LOOKS, SHOTS, start, TEMPLATES, wear, type About, type Join } from '../recipes.ts'
-import { entries, keep, load, pack, remove, save, unpack, type Entry } from '../shelf.ts'
+import { assetsOf, entries, keep, load, pack, remove, save, toLink, unpack, type Entry } from '../shelf.ts'
 import { store, useOf, useProject } from '../store.ts'
 import { I, Icon, NumBox, RegionPick, RoutePick, Row, Tool, useDesk, WorldPick } from './controls.tsx'
 
@@ -20,7 +20,8 @@ function fresh(type: LayerType, a: About, t: number, dur: number): Layer {
   return layer(type, t, type === 'crawl' ? Math.max(len, 20) : type === 'event' ? Math.max(len, 8) : len, p[type] ?? {}, { ...(ways[type] ? { in: ways[type]! } : {}), ...(type === 'event' ? { out: { k: 'none', d: 0 } } : {}) })
 }
 
-export default function Library({ a, setAbout, tab, setTab }: { a: About; setAbout: (v: Partial<About>) => void; tab: Tab; setTab: (t: Tab) => void }) {
+/** `tuned`: on a phone, where one place has to do for both, whether the settings are in front of the library. */
+export default function Library({ a, setAbout, tab, setTab, tuned, onTune }: { a: About; setAbout: (v: Partial<About>) => void; tab: Tab; setTab: (t: Tab) => void; tuned: boolean; onTune: (() => void) | null }) {
   const { player, ground, byId, say } = useDesk(), p = useProject(), [join, setJoin] = useState<Join>('move'), [len, setLen] = useState<number | null>(null)
   const insert = (l: Layer) => { store.edit((q) => ({ ...q, layers: [...q.layers, l], dur: Math.max(q.dur, l.end) })); store.select({ kind: 'layer', id: l.id }) }
   const needs = (n: readonly string[]) => (n.includes('world') && a.id === null ? 'Pick a world first.' : n.includes('to') && a.to === null ? 'Pick a second world first.' : null)
@@ -33,8 +34,8 @@ export default function Library({ a, setAbout, tab, setTab }: { a: About; setAbo
   }
   return (
     <aside className="panel library" aria-label="Library">
-      <nav className="rail" role="tablist" aria-orientation="vertical">{TABS.map(([k, label, d]) => <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}><Icon d={d} /><span>{label}</span></button>)}</nav>
-      <div className="scroll">
+      <nav className="rail" role="tablist" aria-orientation="vertical">{TABS.map(([k, label, d]) => <button key={k} type="button" role="tab" aria-selected={!tuned && tab === k} onClick={() => setTab(k)}><Icon d={d} /><span>{label}</span></button>)}{onTune && <button type="button" role="tab" aria-selected={tuned} onClick={onTune}><Icon d={I.tune} /><span>Settings</span></button>}</nav>
+      <div className="scroll" hidden={tuned}>
         {tab !== 'files' && tab !== 'sound' && tab !== 'looks' && (
           <section className="group about">
             <Row label="World"><WorldPick label="The world this is about" value={a.id} onPick={(id) => setAbout({ id })} /></Row>
@@ -85,12 +86,16 @@ function Sounds() {
 }
 
 /** Keep what is open, if it was worked on. */
-const put = async () => { if (store.touched) await save(store.project) }
+export const put = async () => { if (store.touched) await save(store.project) }
 function Files() {
   const { player, say } = useDesk(), p = useProject(), now = useOf(() => store.project.id), [all, setAll] = useState<Entry[] | null>(null), file = useRef<HTMLInputElement>(null)
   const again = () => void entries().then(setAll)
   useEffect(again, [now])
   const open = (q: Project) => { store.open(q); player.seek(0) }
+  const share = async () => {
+    const q = store.project, link = location.origin + location.pathname + (await toLink(q)), own = assetsOf(q).length ? ' Your own sounds, pictures and fonts are not in it; send the project as a file for those.' : link.length > 2000 ? ` It is ${link.length.toLocaleString('en-US')} characters long, which some chats cut off. A file is safer there.` : ''
+    try { await navigator.clipboard.writeText(link); say(`Link copied. Whoever opens it gets their own copy of this project.${own}`) } catch { prompt('Copy this link', link) }
+  }
   return (
     <>
       <section className="group">
@@ -101,8 +106,9 @@ function Files() {
           <button type="button" onClick={async () => { const b = await pack(store.project); give(b, `${plain(p.name)}.atlas.json`) }}><Icon d={I.down} size={13} />Save to a file</button>
           <button type="button" onClick={() => file.current?.click()}><Icon d={I.folder} size={13} />Open a file</button>
         </div>
+        <button type="button" className="btn share" onClick={() => void share()}><Icon d={I.link} size={15} />Copy a link to this project</button>
         <input ref={file} type="file" accept=".json,application/json" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; try { await put(); open(await unpack(f)) } catch (x) { say((x as Error).message, true) } }} />
-        <p className="note">Projects are saved in this browser as you work. Save one to a file to move it to another computer.</p>
+        <p className="note">Projects are saved in this browser as you work. A link holds the whole project, so anyone can open it and swap in their own worlds. A file also takes your sounds and pictures along.</p>
       </section>
       <section className="group"><h3>In this browser</h3>
         <div className="files">{all?.map((e) => (

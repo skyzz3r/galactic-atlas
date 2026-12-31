@@ -19,3 +19,6 @@ archive/old-trace/**/*.png
 
 .vercel
 .env*.local
+
+# what the MCP server makes
+output/

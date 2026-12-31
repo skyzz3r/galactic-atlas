@@ -7,7 +7,7 @@ can fly to.
 ```bash
 npm install
 npm run dev     # http://localhost:5180
-npm test        # 28 checks, no browser needed
+npm test        # 31 checks, no browser needed
 npm run build
 ```
 
@@ -49,8 +49,25 @@ A place for people who make videos: the same engine with a camera, a timeline an
   720p to 8K; motion blur; the scene and the graphics together or apart. Also positions of worlds for After Effects or as a table, the
   camera frame by frame, and titles as subtitles. Snapshots up to 8K as PNG, JPG or WebP.
 
-Projects are saved in the browser as you work and can be moved as a file. The whole studio can be driven from the browser console,
-for making many videos in a row:
+- **A series**: under Export, "One for each world" makes the open project again for as many worlds as you pick, or for a whole region.
+  The camera, callouts, facts and the name in the titles go over to each world (`swap` in `recipes.ts`). It can also start from a template.
+- **On a phone** the settings share the lower half with the library and come forward for whatever is tapped.
+
+Projects are saved in the browser as you work. **Copy a link** under Projects puts the whole project, compressed, into the address
+after the `#`: nothing is uploaded, and whoever opens it gets a copy of their own. Sounds, pictures and fonts of your own do not fit in a
+link; a project saved to a file takes them along. What comes in by either way is checked field by field (`read` in `model.ts`).
+
+**Which file for which program.** Opened and compared with the original in DaVinci Resolve 21, CapCut 9.7 and Blender 4.5; made in Chrome/Edge
+and Firefox. Not tried: Premiere, After Effects, Final Cut, Avid, and Safari as the browser.
+
+| For | Take | Good to know |
+| --- | --- | --- |
+| Any editor, YouTube | H.264 | Needs AAC for the sound, which Firefox cannot make: there you get a MOV with uncompressed sound instead |
+| Colour work, best quality | ProRes 422 HQ | Large |
+| A layer over other footage | ProRes 4444 | Right in Resolve and CapCut. Blender brightens see-through edges in any ProRes 4444: take WebM or PNG there |
+| OBS, websites | WebM | Resolve brightens its see-through edges and does not read its sound |
+
+The whole studio can be driven from the browser console as well:
 
 ```js
 const { recipes, ground, store } = studio, id = (n) => ground.planets.find((p) => p.name === n).id
@@ -76,6 +93,30 @@ How it works (`src/studio`):
 - The moving stills in the library are printed by `npm run stills` with `npm run dev` on. Do that after changing a template, a shot or a look.
 
 On an RTX 3060 laptop, 1080p with light motion blur exports at 15 to 30 frames a second, depending on the shot and the format, and 4K at about 6. A laptop's built-in Intel chip makes the same 1080p file at about 3.
+
+## For agents: the MCP server
+
+`mcp/` lets any agent that speaks [MCP](https://modelcontextprotocol.io) run the map, the studio and the engine under them, with 30 tools:
+look worlds and routes up, use the map and photograph it, build a project from a template or from nothing, set camera, layers, look, sound
+and files, look at any frame, and export in every format the studio has. It works on the same project files and links as the studio.
+
+```bash
+npm install
+claude mcp add galactic-atlas -- node /full/path/to/mcp/server.mjs   # Claude Code; inside this folder .mcp.json does it
+```
+
+Other clients take the same command in their settings: `{ "mcpServers": { "galactic-atlas": { "command": "node", "args": ["/full/path/to/mcp/server.mjs"] } } }`.
+It needs Node 22 and Edge, Chrome, Brave or Chromium, which it opens out of sight; the `window` tool shows it, so a person can work along.
+
+- For shots the studio has no button for: `script` puts code into every frame (own three.js objects, shaders, camera, drawing on top),
+  `camera_path` writes a formula down as ordinary keys, `run_js` reaches the rest. `mcp/examples/shield.js` is one of those.
+- **An agent with this server can run code in that browser and write files on your computer**, as it could with a terminal. The browser has a
+  profile of its own that is deleted afterwards, and nothing listens beyond this computer.
+- `server.mjs` speaks the protocol, serves the app through Vite and holds the browser by a private pipe. `tools.mjs` describes the tools,
+  `page.js` does the work in the page, `guide.md` is what the agent reads. No packages were added.
+- Scripts enter through `src/studio/extras.ts`. They are never part of a project, so a link from somebody else cannot run anything.
+- `npm run test:mcp` goes through it all like an agent would, in about 20 seconds.
+- `ATLAS_BROWSER`: path of the browser. `ATLAS_OUT`: where files go, otherwise `output/`. `ATLAS_SHOW=1`: with a window from the start.
 
 ## Where each thing comes from
 
@@ -139,9 +180,9 @@ On slower machines the resolution drops by itself, and comes back if dropping it
 - **Arriving**: the left screen, the right one and the ways out are built in separate frames (`useLate` in `src/ui/Wings.tsx`). In one, they stopped the picture for 50 ms.
 
 **Warships** go by the side a world took in the Clone Wars (`side` in `planets.json`, from the powers its article
-lists): Venators over the Republic's, Munificents over the Separatists', and our own Halberd over the rest, such as
-Scarif and Nar Shaddaa. Where an article lists both sides, only the Separatists' known seats count as theirs (`SEATS` in
-`scripts/build-plate.mjs`). If a model does not load, the Halberd stands in.
+lists): Venators over the Republic's, Munificents over the Separatists'. A world that took neither side, such as
+Tatooine or Nar Shaddaa, has none. Where an article lists both sides, only the Separatists' known seats count as theirs (`SEATS` in
+`scripts/build-plate.mjs`).
 
 **Ships on the lanes** are listed in `src/galaxy/traffic.ts` by their real length: CR90 corvette 150 m, Hammerhead 117 m,
 GR-75 transport 90 m, U-55 loadlifter 22.6 m, Nu shuttle 18.9 m. That one number sets the rest. A ship is as common as it
@@ -174,12 +215,11 @@ Most of these licences ask for credit wherever the ships are shown, so keep the 
 The purrgil go through `purrgil.py`: 298,000 triangles become 30,000, the folds that costs are baked back in, and the
 skeleton and swim loop stay. Each swims from its own point in the loop, the big ones slower.
 
-The other ships and the bridge are original designs made for this map, not copies of ones from
+The shipyard and the bridge are original designs made for this map, not copies of ones from
 the films. They are built and textured by scripts in `scripts/blender`:
 
 | Script | Makes |
 |---|---|
-| `cruiser.py` | Halberd, the warship |
 | `purrgil.py` | The purrgil, from `scripts/blender/source/purrgil.blend` (not in git) |
 | `yard.py` | One bay of the shipyard ring |
 | `capital.py` | The Venator and the Munificent, from downloads in `scripts/blender/source` |
@@ -187,8 +227,8 @@ the films. They are built and textured by scripts in `scripts/blender`:
 | `bridge.py` | The two bridge renders, turned into web images by `scripts/bridge-images.mjs` (which also draws the shelf's shadow) |
 | `logo.py` | The badge in metal, turned into web images by `scripts/logo-images.mjs`, which also makes the glow of its lights (see Logo) |
 
-`npm run models` rebuilds our own two models in headless Blender 4.5, or name one: `npm run models -- yard`. Then pack their
-shapes, a tenth of the size: `node scripts/pack.mjs cruiser yard` (`stations` too, if it was rebuilt).
+`npm run models` rebuilds the shipyard in headless Blender 4.5. Then pack its
+shape, a tenth of the size: `node scripts/pack.mjs yard` (`stations` too, if it was rebuilt).
 The others need their downloads first, then `npm run models -- venator munificent cr90 hammerhead gr75 u55 nu purrgil`.
 `bridge.py` is run from inside Blender.
 

@@ -183,7 +183,7 @@ export default function App() {
       if (galaxy.current !== g) return
       const start = locate(location.hash)
       if (atStudio()) setStudio(true)
-      if (start || seen()) { setStage('map'); if (start) goRef.current(start, { push: false }) }
+      if (start || seen() || atStudio()) { setStage('map'); if (start) goRef.current(start, { push: false }) }
       else {
         setStage('title'); setLanded(true)
         try { sessionStorage.setItem(SEEN, '1') } catch { /* private window: it simply plays again */ }

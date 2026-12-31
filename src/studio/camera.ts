@@ -7,6 +7,7 @@
  */
 import type { Lanes, Planet } from '../types.ts'
 import { course } from './course.ts'
+import { extras } from './extras.ts'
 import { ease, flow, scene, SCENE, type CamKey, type Pose, type Project, type Style } from './model.ts'
 
 export type V3 = [number, number, number]
@@ -150,6 +151,16 @@ const still: Lens = { streak: 0, tunnel: 0, flash: 0, rush: 0, leap: 0 }
 
 /** The whole description of the frame at `t`. */
 export function takeAt(p: Project, t: number, m: Roads): Take {
+  let k = keyed(p, t, m)
+  for (const x of extras.values()) {
+    const v = x.camera?.(k, p)
+    if (!v) continue
+    const roll = v.roll ?? v.pose?.roll ?? k.roll, fov = v.fov ?? v.pose?.fov ?? k.fov, eye = v.eye ?? (v.pose ? eyeOf(v.pose) : k.eye), at: V3 = v.at ?? (v.pose ? [v.pose.x, v.pose.y, v.pose.z] : k.at)
+    k = { ...k, ...v, eye, at, roll, fov, pose: v.pose ? { ...v.pose, roll, fov } : v.eye || v.at ? poseOf(eye, at, roll, fov, k.pose.az) : { ...k.pose, roll, fov }, s: { ...k.s, ...v.s } }
+  }
+  return k
+}
+function keyed(p: Project, t: number, m: Roads): Take {
   const keys = p.cam, n = keys.length, s: Record<string, number> = {}
   for (const x of SCENE) s[x.k] = scene(p, x.k, t)
   let i = n - 1
@@ -188,6 +199,7 @@ export function takeAt(p: Project, t: number, m: Roads): Take {
 
 /** Does the camera jump from one place to another between two moments? What eases has to arrive at once then. */
 export function cutBetween(p: Project, a: number, b: number) {
+  for (const x of extras.values()) if (x.cuts?.some((t) => t > a + 1e-9 && t <= b + 1e-9)) return true
   return p.cam.some((k) => k.t > a + 1e-9 && k.t <= b + 1e-9 && !joined(k) && k.via?.k !== 'jump')
 }
 /** The nearest key within reach of `t`, if there is one. */

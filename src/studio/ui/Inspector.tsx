@@ -202,7 +202,8 @@ function WorldPanel() {
 }
 
 const TABS = [['camera', 'Frame'], ['map', 'Map'], ['light', 'Light'], ['lens', 'Lens'], ['style', 'Style'], ['worlds', 'Worlds']] as const
-export default function Inspector() {
+/** `frame`: the shape and rate of the picture, where the bar at the top has no room for them. */
+export default function Inspector({ frame }: { frame?: React.ReactNode }) {
   const t = useTime(), p = useProject(), sel = useOf(() => store.sel), tab = useOf(() => store.tab)
   const l = sel?.kind === 'layer' ? p.layers.find((x) => x.id === sel.id) : undefined, s = sel?.kind === 'sound' ? p.sounds.find((x) => x.id === sel.id) : undefined, cam = sel?.kind === 'cam' && p.cam[sel.i]
   return (
@@ -210,7 +211,7 @@ export default function Inspector() {
       <nav className="tabs" role="tablist">{TABS.map(([k, label]) => <button key={k} type="button" role="tab" aria-selected={!sel && tab === k} onClick={() => store.show(k)}>{label}</button>)}</nav>
       <div className="scroll">
         {l ? <LayerPanel key={l.id} l={l} t={t} /> : cam && sel?.kind === 'cam' ? <CamPanel i={sel.i} /> : s ? <SoundPanel s={s} />
-          : tab === 'camera' ? <><Scenes groups={['Frame']} t={t} /><p className="note">Drag the picture to turn the camera, right-drag to move it, scroll to zoom. Select a key on the camera’s line to set it exactly.</p></>
+          : tab === 'camera' ? <>{frame && <section className="group">{frame}</section>}<Scenes groups={['Frame']} t={t} /><p className="note">{frame ? 'Drag the picture to turn the camera. Tap a key on the camera’s line to set how near it is, its height and its lens.' : 'Drag the picture to turn the camera, right-drag to move it, scroll to zoom. Select a key on the camera’s line to set it exactly.'}</p></>
           : tab === 'map' ? <Scenes groups={['Map', 'Space', 'Beside a world']} t={t} /> : tab === 'light' ? <Scenes groups={['Light']} t={t} /> : tab === 'lens' ? <Scenes groups={['Lens', 'Hologram']} t={t} /> : tab === 'style' ? <StylePanel /> : <WorldPanel />}
       </div>
     </aside>

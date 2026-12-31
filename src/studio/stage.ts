@@ -15,6 +15,7 @@ import { minPxOf, PLAIN } from '../galaxy/planets.ts'
 import { WRECK_AT } from '../galaxy/life.ts'
 import { cutBetween, eyeOf, takeAt, type Take } from './camera.ts'
 import { course } from './course.ts'
+import { extras, type Extra } from './extras.ts'
 import { Film } from './film.ts'
 import { during, val, type Layer, type Pose, type Project } from './model.ts'
 import type { Atlas, Box, Ctx, Pic, Sight } from './gfx/types.ts'
@@ -52,6 +53,7 @@ export class Stage {
   private sized = ''
   private props = new Map<string, Prop>()
   private cast = new Map<string, Cast>()
+  private roots = new Map<Extra, THREE.Group>()
   private dressed: Project['worlds'] = {}
   private spot = ''
   private memory = new Map<string, unknown>()
@@ -235,8 +237,21 @@ export class Stage {
     q.life.on = s.ships > 0.02
     q.life.frame({ cam, px, dpr, t, dt: 0, dist, still: false, overview: false, core: q.core }, at)
     this.direct(p, k.t, px, t)
+    this.more(p, k)
     if (!space) this.keepAlpha()
     return !(k.tunnel >= 0.999 || k.streak >= 0.72)
+  }
+
+  /** What was put in from outside the interface (extras.ts). */
+  private more(p: Project, k: Take) {
+    const { scene } = this.parts, here = new Set(extras.values())
+    for (const [x, root] of this.roots) if (!here.has(x)) { scene.remove(root); this.roots.delete(x) }
+    for (const x of here) {
+      if (!x.frame) continue
+      let root = this.roots.get(x)
+      if (!root) { this.roots.set(x, (root = new THREE.Group())); scene.add(root) }
+      x.frame({ root, k, t: k.t, p, stage: this })
+    }
   }
 
   /** What only adds light must leave the alpha channel alone, or the whole frame would come out solid. */
@@ -326,7 +341,9 @@ export class Stage {
       hidden: (id) => { const q = this.parts.at.get(id), s = q && this.see(q.x, 0, q.z); if (!s) return true; discs ??= this.discs(p); return discs.some((o) => o.id !== id && o.d < s.d && Math.hypot(o.x - s.x, o.y - s.y) < o.r * 0.97) },
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.setTransform(scale, 0, 0, scale, 0, 0)
-    return paint(ctx, p, sight, this.atlas)
+    const boxes = paint(ctx, p, sight, this.atlas)
+    for (const x of extras.values()) if (x.draw) { ctx.save(); x.draw(ctx, sight, p); ctx.restore() }
+    return boxes
   }
   /** A new project: nothing carries over from the old one. */
   forget() { this.memory.clear(); for (const x of this.cast.values()) x.ev?.end(); this.cast.clear(); for (const x of this.props.values()) x.free(); this.props.clear() }
@@ -343,5 +360,5 @@ export class Stage {
     return k > 0 && k < 1e4 ? { x: c.position.x + d.x * k, z: c.position.z + d.z * k } : null
   }
 
-  leave() { this.forget(); this.dress({ worlds: {} } as Project); this.film.dispose(); this.parts.back() }
+  leave() { for (const root of this.roots.values()) this.parts.scene.remove(root); this.roots.clear(); this.forget(); this.dress({ worlds: {} } as Project); this.film.dispose(); this.parts.back() }
 }

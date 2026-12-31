@@ -8,7 +8,7 @@
 import type { Lanes, Planet, RegionShape } from '../types.ts'
 import { shortName } from '../regions.ts'
 import { eyeOf, takeAt } from './camera.ts'
-import { blank, HOME, layer, SCENE, STYLE, type CamKey, type Layer, type Pose, type Project, type Style, type Via } from './model.ts'
+import { blank, fieldsOf, HOME, layer, SCENE, STYLE, uid, type CamKey, type Layer, type Pose, type Project, type Style, type Via } from './model.ts'
 
 /** What the recipes know about the map. */
 export type Ground = { planets: Planet[]; lanes: Lanes; regions: RegionShape[]; core: [number, number]; radius: (id: number) => number }
@@ -183,5 +183,45 @@ export const TEMPLATES: Template[] = [
     return { name: `${w.name}: lower third`, dur: 7, cam: [{ t: 0, pose: home(p), on: null }], scene: { worlds: 0, nebulae: 0, lanes: 0, borders: 0, borderGlow: 0, ships: 0, stars: 0, galaxy: 0, far: 0, grid: 0, names: 0 }, style: { ...STYLE, back: 'clear' }, layers: [layer('card', 0.3, 6.2, { at: { id: w.id }, look: 'lower', facts: ['region', 'distance', 'climate'], ...(q.tall ? { x: 50, y: 80, width: 920 } : { x: 31, y: 82, width: 960 }) }, { in: move('left', 0.8), out: move('left', 0.4) })] } } },
   { k: 'empty', label: 'Empty project', tip: 'The whole map and nothing else', needs: [], make: ({ p }) => ({ name: 'Untitled', dur: 10, cam: [{ t: 0, pose: home(p), on: null }] }) },
 ]
+/** The worlds a project speaks of. First the one the camera ends at. */
+export const cast = (p: Project): number[] => [...new Set([...p.cam.map((k) => k.on).reverse(), ...p.layers.flatMap((l) => fieldsOf(l.type).flatMap((f) => (f.kind === 'world' ? [(l.p[f.k] as { id?: number } | null | undefined)?.id] : f.kind === 'worlds' ? ((l.p[f.k] as number[] | undefined) ?? []) : [])))].filter((x) => typeof x === 'number'))]
+/**
+ * The same film about another world: camera, layers and words go over to it, the rest stays.
+ * Beside the world, the camera stands to its sun and its size as it stood to the old one's.
+ */
+export function swap(p: Project, g: Ground, from: number, to: number): Project {
+  const a = world(g, from), b = world(g, to), s = stand(g, p, from), q = stand(g, p, to), k = q.d / s.d, turn = q.az - s.az, c = Math.cos(turn), n = Math.sin(turn)
+  let was: { near: boolean; az: number; out: number } | null = null
+  const cam = p.cam.map((key): CamKey => {
+    const v = key.pose, dx = v.x - a.x, dz = v.z - a.z, near = key.on === from && v.d < s.d * 10, there = key.on === from || Math.hypot(dx, dz) < 0.5
+    // It turns as far as it did, but between the map and the world it takes the short way round.
+    const az = v.az + (near ? turn : 0), out: number = !was ? az : was.near === near ? was.out + v.az - was.az : close(az, was.out)
+    was = { near, az: v.az, out }
+    return { ...key, on: key.on === from ? to : key.on, pose: near ? { ...v, x: b.x + (dx * c + dz * n) * k, y: v.y * k, z: b.z + (dz * c - dx * n) * k, d: v.d * k, az: out } : { ...v, ...(there ? { x: b.x + dx, z: b.z + dz } : {}), az: out } }
+  })
+  const [r1, r2] = [shortName(a.region), shortName(b.region)], words = new Map<string, string>()
+  // What is said of the other worlds in it stays. "Core" and "Colonies" alone can mean anything, so inside a sentence only names like "Outer Rim" change.
+  for (const x of cast(p)) if (x !== from) { const w = g.planets.find((o) => o.id === x); if (w) words.set(kindOf(w), kindOf(w)).set(w.name, w.name) }
+  if (r1.includes(' ')) words.set(r1, r2)
+  words.set(kindOf(a), kindOf(b)).set(a.name.toUpperCase(), b.name.toUpperCase()).set(a.name, b.name)
+  const find = new RegExp(`(?<!\\p{L})(?:${[...words.keys()].sort((x, y) => y.length - x.length).map((w) => w.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')).join('|')})(?!\\p{L})`, 'gu'), tell = (t: string) => (t === r1 ? r2 : t.replace(find, (w) => words.get(w)!))
+  const id = (x: number) => (x === from ? to : x), region = (r: string) => (r === a.region ? b.region : r)
+  const layers = p.layers.map((l): Layer => {
+    const f = { ...l.p }
+    for (const { k: x, kind } of fieldsOf(l.type)) {
+      const v = f[x]
+      if (kind === 'world' && (v as { id?: number } | null)?.id === from) f[x] = { id: to }
+      else if (kind === 'worlds' && Array.isArray(v)) f[x] = v.map(id)
+      else if (kind === 'region' && typeof v === 'string') f[x] = region(v)
+      else if ((kind === 'text' || kind === 'long') && typeof v === 'string') f[x] = tell(v)
+    }
+    // Its distance, counted up. Where nobody knows the distance there is nothing to count.
+    const far = l.type === 'number' && !!a.distance && f.to === a.distance
+    return { ...l, name: tell(l.name), p: far ? { ...f, to: b.distance ?? 0 } : f, ...(far && !b.distance ? { off: true } : {}) }
+  })
+  const name = tell(p.name)
+  return { ...p, id: uid(), name: name.includes(b.name) ? name : `${name} ${b.name}`, cam, layers, style: { ...p.style, spot: { regions: p.style.spot.regions.map(region), ids: p.style.spot.ids.map(id) } } }
+}
+
 /** A new project from a template, in the frame, rate and size of the one that is open. */
 export function start(t: Template, p: Project, g: Ground, a: About): Project { return { ...blank(), w: p.w, h: p.h, fps: p.fps, ...t.make({ p, g, a }) } }

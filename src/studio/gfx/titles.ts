@@ -61,7 +61,7 @@ export const text: Painter = (ctx, l, f, g) => {
 
 const formats: Intl.NumberFormat[] = []
 /** As `figure` in ui/Wings.tsx, but it keeps its decimals, or a count would change its length at every whole number. */
-export const figure = (v: number, dp = 0) => (formats[dp] ??= new Intl.NumberFormat(undefined, { minimumFractionDigits: dp, maximumFractionDigits: dp })).format(v)
+export const figure = (v: number, dp = 0) => (formats[dp] ??= new Intl.NumberFormat('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp })).format(v)
 
 export const number: Painter = (ctx, l, f, g) => {
   const v = reader(l, f.t), align = v<Align>('align'), size = v<number>('size'), face = faceOf(v), from = v<number>('from'), to = v<number>('to'), len = v<number>('count'), dp = Math.round(v<number>('places')), before = v<string>('before'), after = v<string>('after'), color = v<string>('color')

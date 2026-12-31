@@ -12,18 +12,25 @@ import { Player } from '../player.ts'
 import * as recipes from '../recipes.ts'
 import { start, TEMPLATES, type About, type Ground } from '../recipes.ts'
 import { render, still, type News, type Order, type Still } from '../render.ts'
-import { entries, lastOf, load, remember, save } from '../shelf.ts'
+import { entries, fromLink, isLink, lastOf, load, remember, save } from '../shelf.ts'
 import type { World } from '../stage.ts'
 import { store, useOf, useProject } from '../store.ts'
-import { Choose, DeskContext, I, Icon, NumBox, Tool, useAway, useDesk, type Desk } from './controls.tsx'
+import { Choose, DeskContext, I, Icon, NumBox, Tool, useAway, useDesk, usePhone, type Desk } from './controls.tsx'
 import Export, { Snap } from './Export.tsx'
 import Inspector, { copyLayer } from './Inspector.tsx'
-import Library, { type Tab } from './Library.tsx'
-import Timeline, { dropCam } from './Timeline.tsx'
+import Library, { put, type Tab } from './Library.tsx'
+import Timeline, { dropCam, HEAD } from './Timeline.tsx'
 import Viewport, { setCam, type Guides } from './Viewport.tsx'
 import './studio.css'
 
 type Props = { galaxy: Galaxy; world: World; /** What the map was looking at. */ about: Partial<About>; onClose: () => void }
+
+/** The project in the address, if there is one. It is taken out of there: from now on it is the visitor's own, kept like any other. */
+async function sent(say: (t: string, bad?: boolean) => void): Promise<Project | null> {
+  if (!isLink(location.hash)) return null
+  try { return await fromLink(location.hash) } catch (e) { say((e as Error).message, true); return null }
+}
+const received = (p: Project, say: (t: string) => void) => { history.replaceState(history.state, '', '#studio'); store.open(p); store.touched = true; say(`“${p.name}” is open. This copy is yours to change.`) }
 
 export default function Studio({ galaxy, world, about, onClose }: Props) {
   const [player, setPlayer] = useState<Player | null>(null), [note, setNote] = useState<{ t: string; bad?: boolean; n: number } | null>(null)
@@ -41,9 +48,10 @@ export default function Studio({ galaxy, world, about, onClose }: Props) {
       const g: Ground = groundOf(p, world)
       // Back to what was being made about this; the first time, a finished piece to begin with.
       const id = topic ? lastOf(topic) : (await entries())[0]?.id, was = id ? await load(id).catch(() => null) : null
-      const k = about.route !== undefined ? 'lane' : about.region !== undefined ? 'region' : 'profile'
+      const k = about.route !== undefined ? 'lane' : about.region !== undefined ? 'region' : 'profile', gift = await sent(say)
       if (!live) return
-      store.open(was ?? start(TEMPLATES.find((t) => t.k === k)!, store.project, g, a))
+      if (gift) received(gift, say)
+      else { if (isLink(location.hash)) history.replaceState(history.state, '', '#studio'); store.open(was ?? start(TEMPLATES.find((t) => t.k === k)!, store.project, g, a)) }
       store.about(a.id)
       await p.stage.ready
       if (!live) return
@@ -73,14 +81,30 @@ function Room({ topic, a, setAbout, onClose }: { topic: string; a: About; setAbo
   const { player, say, byId } = useDesk(), p = useProject(), can = useOf(() => store.can), subject = useOf(() => store.subject), [tab, setTab] = useState<Tab>('start'), [zoom, setZoom] = useState(0), [auto, setAuto] = useState(true), [held, setHeld] = useState(false), [guides, setGuides] = useState<Guides>('none'), [full, setFull] = useState(false), [dialog, setDialog] = useState<'export' | 'snap' | 'help' | null>(null)
   const playing = useSyncExternalStore(player.onState, () => player.playing), here = useRef(a); here.current = a
   const about = useCallback(() => here.current, [])
+  // On a phone the settings take the library's place, and come forward for whatever was just selected.
+  const phone = usePhone(), sel = useOf(() => store.sel), page = useOf(() => store.tab), first = useRef(page), [tune, setTune] = useState(false), tuned = phone && tune
+  useEffect(() => { if (sel || page !== first.current) setTune(true); first.current = page }, [sel, page])
   // Clicking a world in the picture makes it what the shots and templates are about.
   useEffect(() => { if (subject !== null && subject !== here.current.id) setAbout({ id: subject }) }, [subject, setAbout])
 
   // The first zoom shows the whole project.
-  const line = useRef<HTMLDivElement>(null), wide = useCallback(() => setZoom(Math.min(400, Math.max(4, ((line.current?.clientWidth ?? 1200) - 230) / Math.max(1, store.project.dur)))), [])
+  const line = useRef<HTMLDivElement>(null), wide = useCallback(() => setZoom(Math.min(400, Math.max(4, ((line.current?.clientWidth ?? 1200) - HEAD - 34) / Math.max(1, store.project.dur)))), [])
   useEffect(() => { wide() }, [wide, p.id])
 
   // Saved as you go.
+  // A link opened while the studio is.
+  useEffect(() => {
+    const on = async () => {
+      if (!isLink(location.hash)) return
+      if (player.busy) return say('A video is being made. Open the link again when it is done.', true)
+      const q = await sent(say)
+      if (!q) return history.replaceState(history.state, '', '#studio')
+      await put(); received(q, say); player.seek(0)
+    }
+    addEventListener('hashchange', on)
+    return () => removeEventListener('hashchange', on)
+  }, [player, say])
+
   const face = useCallback(() => thumb(player), [player])
   useEffect(() => { if (!store.touched) return; const t = setTimeout(() => void save(p, face()).then(() => remember(topic, p.id)).catch(() => say('This browser would not save the project. Save it to a file under Projects.', true)), 900); return () => clearTimeout(t) }, [p, face, say, topic])
   useEffect(() => () => { if (store.touched) void save(store.project).then(() => remember(topic, store.project.id)).catch(() => {}) }, [topic])
@@ -125,20 +149,20 @@ function Room({ topic, a, setAbout, onClose }: { topic: string; a: About; setAbo
   }, [player, key, full, dialog])
 
   return (
-    <div className="room" data-full={full} data-busy={dialog === 'export'}>
+    <div className="room" style={{ '--tall': p.h / p.w } as React.CSSProperties} data-full={full} data-busy={dialog === 'export'}>
       <header className="headbar">
         <div className="brand"><b>Studio</b><input aria-label="Project name" value={p.name} onChange={(e) => store.edit((q) => ({ ...q, name: e.target.value }), 'name')} onBlur={() => store.rest()} /></div>
         <div className="set"><Tool d={I.undo} name="Undo" hint="Ctrl Z" disabled={!can.includes('u')} onClick={store.undo} /><Tool d={I.redo} name="Redo" hint="Ctrl Y" disabled={!can.includes('r')} onClick={store.redo} /></div>
-        <FrameMenu p={p} />
+        {!phone && <FrameMenu p={p} />}
         <span className="gap" />
         <div className="set"><Tool d={I.help} name="Keys" hint="?" onClick={() => setDialog('help')} /></div>
         <button type="button" className="btn" onClick={() => { player.pause(); setDialog('snap') }}><Icon d={I.shot} size={15} />Snapshot</button>
         <button type="button" className="btn primary" onClick={() => { player.pause(); setDialog('export') }}><Icon d={I.down} size={15} />Export video</button>
         <Tool d={I.close} name="Back to the map" onClick={onClose} />
       </header>
-      <Library a={a} setAbout={setAbout} tab={tab} setTab={setTab} />
+      <Library a={a} setAbout={setAbout} tab={tab} setTab={(t) => { setTab(t); setTune(false) }} tuned={tuned} onTune={phone ? () => setTune(true) : null} />
       <Viewport auto={auto} guides={guides} about={about} onHeld={setHeld} />
-      <Inspector />
+      {(!phone || tuned) && <Inspector frame={phone && <FrameMenu p={p} />} />}
       <footer className="bottom" ref={line}>
         <div className="transport">
           <div className="set"><Tool d={I.start} name="To the start" hint="Home" onClick={() => player.seek(0)} /><Tool d={I.prev} name="One frame back" hint="Left" onClick={() => player.step(-1)} /><button type="button" className="play" aria-label={playing ? 'Stop' : 'Play'} title={playing ? 'Stop (Space)' : 'Play (Space)'} onClick={player.toggle}><Icon d={playing ? I.pause : I.play} /></button><Tool d={I.next} name="One frame on" hint="Right" onClick={() => player.step(1)} /><Tool d={I.end} name="To the end" hint="End" onClick={() => player.seek(p.dur)} /></div>

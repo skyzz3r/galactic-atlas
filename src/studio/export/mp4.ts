@@ -41,6 +41,16 @@ export function av1c(codec: string, frame: Uint8Array) {
   }
   return Uint8Array.from([0x81, (p << 5) | parseInt(level), (level.endsWith('H') ? 128 : 0) | (bits > 8 ? 64 : 0) | (bits > 10 ? 32 : 0) | (+mono << 4) | (+sub[0] << 3) | (+sub[1] << 2) | +sub[2], 0, ...seq])
 }
+/** Firefox repeats the first byte of each parameter set in its avcC, which no player can read. The first frame has them right, each after its length. */
+export function avcc(told: Uint8Array, frame: Uint8Array) {
+  if (told[9] === told[1]) return told
+  const sets: Record<number, Uint8Array[]> = { 7: [], 8: [] }
+  for (let at = 0; at + 4 < frame.length; ) { const n = new DataView(frame.buffer, frame.byteOffset + at).getUint32(0), nal = frame.slice(at + 4, at + 4 + n); sets[nal[0] & 31]?.push(nal); at += 4 + n }
+  const [sps] = sets[7]
+  if (!sps || !sets[8].length) return told
+  const put = (l: Uint8Array[]) => l.flatMap((x) => [x.length >> 8, x.length & 255, ...x])
+  return Uint8Array.from([1, sps[1], sps[2], sps[3], 0xff, 0xe0 | sets[7].length, ...put(sets[7]), sets[8].length, ...put(sets[8]), ...(sps[1] >= 100 ? [0xfd, 0xf8, 0xf8, 0] : [])])
+}
 /** AV1 encoders mark where each frame starts; in a file, where the frames are apart anyway, that must not be. */
 export const unmarked = (d: Uint8Array) => (d[0] === 0x12 && d[1] === 0 ? d.subarray(2) : d)
 

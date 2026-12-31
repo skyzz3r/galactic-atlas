@@ -2,7 +2,7 @@
  * Packs the shapes in a model with Draco, a tenth of the size, for public/draco to unpack.
  * Its pictures are carried over byte for byte. A model already packed is left alone.
  *
- *   node scripts/pack.mjs stations cruiser yard
+ *   node scripts/pack.mjs stations yard
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'

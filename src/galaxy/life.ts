@@ -1,9 +1,9 @@
 /**
- * What moves out there: ships on the lanes, cruisers on station, city traffic, a
+ * What moves out there: ships on the lanes, warships on station, city traffic, a
  * shipyard ring, the wreckage of two worlds, and now and then something rarer.
  *
- * The Halberd and the yard are original designs, modelled and textured in Blender by
- * scripts/blender/*.py. The Venator, the Munificent and the ships on the lanes are other
+ * The yard is an original design, modelled and textured in Blender by
+ * scripts/blender/yard.py. The Venator, the Munificent and the ships on the lanes are other
  * people's work, credited in the Display panel and the README. The purrgil have a skeleton
  * and swim by their own animation.
  * Every model faces +X and is one unit long.
@@ -19,13 +19,12 @@ import { seedOf } from './planets.ts'
 import { drawn, FLEET, HULLS, roster, type Hull } from './traffic.ts'
 
 type Model = { geo: THREE.BufferGeometry; mat: THREE.MeshStandardMaterial; rig?: { root: THREE.Object3D; swim: THREE.AnimationClip } }
-const NAMES = [...HULLS, 'cruiser', 'yard', 'purrgil', 'venator', 'munificent'] as const
+const NAMES = [...HULLS, 'yard', 'purrgil', 'venator', 'munificent'] as const
 type Name = (typeof NAMES)[number]
-/** Whose warships stand over a world. Everyone else, the Empire's garrisons and the Hutts among them, flies our own Halberd. */
+/** Whose warships stand over a world. One that took no side in the Clone Wars has none. */
 const HULL = { rep: 'venator', cis: 'munificent' } as const
 /** The glow at the mouth of each drive (x, y, z, width, height); and a ship's length against a Venator's 1,137 m. */
 const DRIVE: Partial<Record<Name, [number, number, number, number, number][]>> = {
-  cruiser: [[-0.53, 0, 0, 0.34, 0.2]],
   venator: [[-0.475, -0.08, -0.055, 0.13, 0.13], [-0.475, -0.08, 0.055, 0.13, 0.13], [-0.41, -0.061, -0.102, 0.1, 0.1], [-0.41, -0.061, 0.102, 0.1, 0.1]],
   munificent: [[-0.42, 0.007, 0, 0.13, 0.13], [-0.35, -0.019, -0.035, 0.08, 0.08], [-0.35, -0.019, 0.035, 0.08, 0.08]],
 }
@@ -37,8 +36,6 @@ const WAKE: Record<Hull, [THREE.Color, number, number, number]> = {
 }
 const X = new THREE.Vector3(1, 0, 0), UP = new THREE.Vector3(0, 1, 0)
 const ss = THREE.MathUtils.smoothstep, clamp = THREE.MathUtils.clamp
-/** Held by a fleet, though few live there. */
-const GARRISON = new Set(['Exegol', 'Scarif'])
 /** Is a fleet likely here? Where a million or more are recorded living, never at a hermit's world. */
 const peopled = (p: Planet) => /(m|b|tr)illion|\d,\d{3},\d{3}/i.test(p.population ?? '')
 const YARDS = new Set(['Kuat'])
@@ -181,13 +178,10 @@ export class Life {
       await warm(rig ? rig.root : n in FLEET || n === 'yard' ? new THREE.InstancedMesh(geo, mat, 1) : new THREE.Mesh(geo, mat))
       this.models.set(n, { geo, mat, rig })
       this.stays.forEach((s) => s.dress())
-    } catch (e) { console.warn(`${n} did not load`, e); this.failed.add(n); this.stays.forEach((s) => s.dress()) } }
+    } catch (e) { console.warn(`${n} did not load`, e) } }
   }
-  private failed = new Set<Name>()
   /** We are at a world ringed with yards: they come first. */
   private yards = false
-  /** The warship a side flies; the Halberd stands in for one that did not load. */
-  private hull(side: Planet['side']): Name { const n = side ? HULL[side] : 'cruiser'; return this.failed.has(n) ? 'cruiser' : n }
 
   /** One of each thing made on the spot at a world, for building its shader early. */
   sample() { return new THREE.Group().add(traffic(1, 0), wakes(1, BLUE), new THREE.Sprite(this.drive)) }
@@ -254,13 +248,13 @@ export class Life {
           const f = (w.material as THREE.ShaderMaterial).uniforms; f.uPx.value = c.px; f.uDpr.value = c.dpr
         })
       })
-      const hull = this.hull(p.side)
-      once('warships', this.models.has(hull) && world && !!p.big && !WRECKED.has(p.name) && (city > 0.55 || GARRISON.has(p.name) || p.side === 'cis' || peopled(p)), () => {
+      const hull = p.side && HULL[p.side]
+      once('warships', !!hull && this.models.has(hull) && world && !!p.big && !WRECKED.has(p.name) && (city > 0.55 || p.side === 'cis' || peopled(p)), () => {
         const n = city > 0.55 ? 3 : s > 0.75 ? 2 : 1
         // On station close in, and on the side you arrive from (the camera stands 1.35 round from the core).
         const front = Math.atan2(core.z - at.z, core.x - at.x) + 1.35
         for (let i = 0; i < n; i++) {
-          const o = this.ship(hull, at.r * (0.58 - i * 0.07))!, R = at.r * (1.52 + i * 0.12), a0 = front + (s < 0.6 ? 1 : -1) * (0.66 + i * 0.6)
+          const o = this.ship(hull!, at.r * (0.58 - i * 0.07))!, R = at.r * (1.52 + i * 0.12), a0 = front + (s < 0.6 ? 1 : -1) * (0.66 + i * 0.6)
           g.add(o)
           steps.push((c) => { const a = a0 + c.t * 0.010; o.position.set(at.x + Math.cos(a) * R, at.r * (0.46 - i * 0.30), at.z + Math.sin(a) * R); o.rotation.set(0, -a - Math.PI / 2, 0) })
         }
@@ -289,7 +283,7 @@ export class Life {
   }
   /** Bring its ships on and say how they move. `roll` decides everything left to chance. `near`: a battle in front of the camera, not at the galaxy's rim. `len`: how long it takes, s. Null until its models are in. */
   cast(name: 'fleet' | 'battle' | 'pod', cam: THREE.PerspectiveCamera, roll: () => number, near = false, size = 1, len = name === 'fleet' ? 15 : name === 'battle' ? 26 : 34): Event | null {
-    const rep = this.hull('rep'), cis = this.hull('cis'), one = roll() < 0.5 ? rep : cis
+    const { rep, cis } = HULL, one = roll() < 0.5 ? rep : cis
     if (!(name === 'pod' ? ['purrgil' as const] : name === 'fleet' ? [one] : [rep, cis]).every((n) => this.models.has(n))) return null
     const F = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion), R = X.clone().applyQuaternion(cam.quaternion), U = UP.clone().applyQuaternion(cam.quaternion), dir = name === 'pod' || roll() < 0.5 ? 1 : -1
     const spot = (f: number, r: number, u: number) => cam.position.clone().addScaledVector(F, f).addScaledVector(R, r * dir).addScaledVector(U, u)

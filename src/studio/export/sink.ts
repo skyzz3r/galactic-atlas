@@ -59,14 +59,17 @@ export async function disk(handle: FileSystemFileHandle): Promise<Sink> {
 
 /** A folder for single pictures. Given up halfway, it is left without them. */
 export async function folder(dir: FileSystemDirectoryHandle): Promise<{ file(name: string, data: Uint8Array): Promise<void>; close(): Promise<null>; abort(): Promise<void> }> {
-  const names: string[] = []
+  const names: string[] = [], under = new Set<Promise<void>>()
+  let over = false
+  const put = async (name: string, data: Uint8Array) => {
+    names.push(name)
+    const f = await (await dir.getFileHandle(name, { create: true })).createWritable()
+    await f.write(data as Bytes); await f.close()
+  }
   return {
-    async file(name, data) {
-      names.push(name)
-      const f = await (await dir.getFileHandle(name, { create: true })).createWritable()
-      await f.write(data as Bytes); await f.close()
-    },
+    async file(name, data) { if (over) return; const p = put(name, data); under.add(p); try { await p } finally { under.delete(p) } },
     close: async () => null,
-    async abort() { for (const n of names) await dir.removeEntry(n).catch(() => {}) },
+    // Pictures still being written would turn up after the rest was cleared away.
+    async abort() { over = true; await Promise.allSettled(under); for (const n of names) await dir.removeEntry(n).catch(() => {}) },
   }
 }
